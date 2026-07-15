@@ -1,0 +1,62 @@
+[
+  {
+    "id": "phone-001",
+    "category": "standard",
+    "text": "Llámame al +57 300 123 4567 cuando puedas.",
+    "expected": ["+57 300 123 4567"]
+  },
+  {
+    "id": "phone-002",
+    "category": "standard",
+    "text": "Mi número es 300 123 4567",
+    "expected": ["300 123 4567"]
+  },
+  {
+    "id": "phone-003",
+    "category": "standard",
+    "text": "Puedes marcar al (601) 234 5678 en horario de oficina.",
+    "expected": ["(601) 234 5678"]
+  },
+  {
+    "id": "phone-004",
+    "category": "edge",
+    "text": "Formato de EE.UU.: +1 415 555 0132",
+    "expected": ["+1 415 555 0132"]
+  },
+  {
+    "id": "phone-005",
+    "category": "edge",
+    "text": "Sin separadores: 3001234567",
+    "expected": ["3001234567"]
+  },
+  {
+    "id": "phone-006",
+    "category": "false_positive_trap",
+    "text": "El vuelo AA1234 sale a las 3pm.",
+    "expected": []
+  },
+  {
+    "id": "phone-007",
+    "category": "false_positive_trap",
+    "text": "El pedido número 4521067823 ya fue despachado.",
+    "expected": []
+  },
+  {
+    "id": "phone-008",
+    "category": "negative",
+    "text": "La reunión es el próximo martes en la sala 3.",
+    "expected": []
+  },
+  {
+    "id": "phone-009",
+    "category": "standard",
+    "text": "Contactos: 300 123 4567 y 310 987 6543",
+    "expected": ["300 123 4567", "310 987 6543"]
+  },
+  {
+    "id": "phone-010",
+    "category": "edge",
+    "text": "Número fijo local: 601-234-5678",
+    "expected": ["601-234-5678"]
+  }
+]

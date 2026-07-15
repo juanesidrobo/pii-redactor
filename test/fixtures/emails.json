@@ -1,0 +1,62 @@
+[
+  {
+    "id": "email-001",
+    "category": "standard",
+    "text": "Contáctame en juan.perez@example.com para más información.",
+    "expected": ["juan.perez@example.com"]
+  },
+  {
+    "id": "email-002",
+    "category": "standard",
+    "text": "Mi correo es maria_gomez@hotmail.com",
+    "expected": ["maria_gomez@hotmail.com"]
+  },
+  {
+    "id": "email-003",
+    "category": "edge",
+    "text": "Escríbeme a soporte+urgente@miempresa.co.uk",
+    "expected": ["soporte+urgente@miempresa.co.uk"]
+  },
+  {
+    "id": "email-004",
+    "category": "edge",
+    "text": "El correo del admin es admin@sub.dominio.ejemplo.com",
+    "expected": ["admin@sub.dominio.ejemplo.com"]
+  },
+  {
+    "id": "email-005",
+    "category": "edge",
+    "text": "correo: a.b-c_d@ejemplo-empresa.io",
+    "expected": ["a.b-c_d@ejemplo-empresa.io"]
+  },
+  {
+    "id": "email-006",
+    "category": "false_positive_trap",
+    "text": "El usuario @juanperez lo mencionó en Twitter.",
+    "expected": []
+  },
+  {
+    "id": "email-007",
+    "category": "false_positive_trap",
+    "text": "El precio es de 50 dólares @ 3 unidades por caja.",
+    "expected": []
+  },
+  {
+    "id": "email-008",
+    "category": "negative",
+    "text": "El paquete llegará el jueves antes de las 5pm.",
+    "expected": []
+  },
+  {
+    "id": "email-009",
+    "category": "standard",
+    "text": "Reenvía esto a ventas@empresa.com y a soporte@empresa.com por favor.",
+    "expected": ["ventas@empresa.com", "soporte@empresa.com"]
+  },
+  {
+    "id": "email-010",
+    "category": "false_positive_trap",
+    "text": "El archivo se llama reporte@2024final.pdf",
+    "expected": []
+  }
+]

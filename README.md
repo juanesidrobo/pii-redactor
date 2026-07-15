@@ -1,0 +1,134 @@
+# pii-redactor
+
+Detecta y enmascara PII antes de enviar texto a un LLM y restaura los valores
+después de recibir la respuesta. Es una capa de protección de mejor esfuerzo,
+no una garantía de detección absoluta.
+
+## PII soportada
+
+- Correos mediante regex y validación de TLD.
+- Teléfonos internacionales mediante `libphonenumber-js`.
+- Tarjetas de 13-19 dígitos mediante checksum de Luhn.
+- Direcciones IPv4 e IPv6 mediante validación de Node.js.
+- IBAN mediante checksum módulo 97.
+- Cédulas colombianas cuando existe contexto explícito como `cédula` o `CC`.
+
+Nombres, direcciones postales y organizaciones requieren una futura capa NER.
+
+## Desarrollo
+
+Requiere Node.js 20 o posterior.
+
+```bash
+npm install
+npm test
+npm run test:fixtures
+npm run metrics
+npm run demo
+```
+
+Los tests incluyen el motor, falsos positivos cruzados, restauración, colisiones
+de placeholders, API, autenticación, idempotencia y consumo único del mapa.
+
+## API
+
+Copia `.env.example` a tu gestor de variables de entorno y configura al menos:
+
+```text
+API_KEY=un-secreto-largo-y-aleatorio
+REDIS_URL=redis://localhost:6379
+```
+
+Inicia el servicio:
+
+```bash
+npm start
+```
+
+O inicia API y Redis efímero con Docker:
+
+```bash
+docker compose up --build
+```
+
+### Redact
+
+```http
+POST /v1/redact
+x-api-key: ...
+x-idempotency-key: workflow-execution-123
+Content-Type: application/json
+
+{"text":"Escribe a ana@example.com"}
+```
+
+Respuesta:
+
+```json
+{
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "maskedText": "Escribe a {{EMAIL_1}}",
+  "entitiesFound": { "EMAIL": 1 },
+  "expiresIn": 900
+}
+```
+
+La API nunca devuelve el mapa ni los valores de las entidades. Solo registra
+conteos por tipo y el `requestId`.
+
+### Restore
+
+```http
+POST /v1/restore
+x-api-key: ...
+Content-Type: application/json
+
+{
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "text": "Respuesta para {{EMAIL_1}}"
+}
+```
+
+El mapa se recupera con `GETDEL`: una restauración correcta lo elimina de
+Redis inmediatamente. Si expiró o ya fue consumido, la API responde `404`.
+Los placeholders modificados por el LLM se dejan intactos.
+
+## Privacidad
+
+- TTL predeterminado de 900 segundos, configurable con `PII_TTL_SECONDS`.
+- Redis almacena únicamente el mapa temporal requerido para restaurar.
+- No se registran textos, mapas ni valores reales de PII.
+- `Restore` consume el mapa una sola vez.
+- El límite del cuerpo HTTP es 1 MB.
+- La API usa API key, comparación constante y rate limiting.
+
+No se debe usar `MemoryStore` en producción. Existe únicamente para pruebas.
+
+## n8n
+
+El paquete declara un community node con dos operaciones:
+
+- `Redact`: recibe texto y devuelve `maskedText` y `requestId`.
+- `Restore`: recibe la respuesta del LLM y el `requestId` anterior.
+
+Configura la credencial `PII Redactor API` con la URL del servicio y su API
+key. Un workflow típico es:
+
+```text
+Webhook -> PII Redactor (Redact) -> OpenAI/Anthropic -> PII Redactor (Restore)
+```
+
+## Arquitectura
+
+```text
+src/detectors/   detectores deterministas
+src/redact.js    resolución de spans, enmascarado y restauración local
+src/store/       almacenamiento Redis y memoria para pruebas
+src/api/         API Express
+nodes/           nodo comunitario de n8n
+credentials/     credencial de n8n
+test/            pruebas y corpus de fixtures
+```
+
+Los placeholders son legibles (`{{EMAIL_1}}`, `{{PHONE_1}}`, etc.). Si el
+texto ya contiene uno, el contador avanza para evitar colisiones.

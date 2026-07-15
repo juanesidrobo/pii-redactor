@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    environment:
+      API_KEY: ${API_KEY}
+      REDIS_URL: redis://redis:6379
+      PII_TTL_SECONDS: ${PII_TTL_SECONDS:-900}
+      DEFAULT_PHONE_COUNTRY: ${DEFAULT_PHONE_COUNTRY:-CO}
+    ports:
+      - "3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

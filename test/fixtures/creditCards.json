@@ -1,0 +1,56 @@
+[
+  {
+    "id": "card-001",
+    "category": "standard",
+    "text": "El pago se hizo con la tarjeta 4111 1111 1111 1111",
+    "expected": ["4111 1111 1111 1111"]
+  },
+  {
+    "id": "card-002",
+    "category": "standard",
+    "text": "Tarjeta guardada: 5500000000000004",
+    "expected": ["5500000000000004"]
+  },
+  {
+    "id": "card-003",
+    "category": "edge",
+    "text": "Amex terminada así: 340000000000009",
+    "expected": ["340000000000009"]
+  },
+  {
+    "id": "card-004",
+    "category": "edge",
+    "text": "Discover sin espacios: 6011000000000004",
+    "expected": ["6011000000000004"]
+  },
+  {
+    "id": "card-005",
+    "category": "false_positive_trap",
+    "text": "El código de guía de envío es 1234567890123456",
+    "expected": []
+  },
+  {
+    "id": "card-006",
+    "category": "false_positive_trap",
+    "text": "El número de seguimiento del pedido es 9876543210987654",
+    "expected": []
+  },
+  {
+    "id": "card-007",
+    "category": "negative",
+    "text": "El total de la factura fue de 350000 pesos.",
+    "expected": []
+  },
+  {
+    "id": "card-008",
+    "category": "negative",
+    "text": "La reunión es a las 15:00 en la sala de juntas.",
+    "expected": []
+  },
+  {
+    "id": "card-009",
+    "category": "edge",
+    "text": "Pagó con la tarjeta 4111 1111 1111\n1111 según el ticket.",
+    "expected": ["4111 1111 1111\n1111"]
+  }
+]

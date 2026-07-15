@@ -1,0 +1,95 @@
+'use strict';
+
+class PiiRedactor {
+  constructor() {
+    this.description = {
+      displayName: 'PII Redactor',
+      name: 'piiRedactor',
+      icon: 'fa:user-shield',
+      group: ['transform'],
+      version: 1,
+      subtitle: '={{$parameter.operation}}',
+      description: 'Redact or restore PII around an LLM call',
+      defaults: { name: 'PII Redactor' },
+      inputs: ['main'],
+      outputs: ['main'],
+      credentials: [{ name: 'piiRedactorApi', required: true }],
+      properties: [
+        {
+          displayName: 'Operation',
+          name: 'operation',
+          type: 'options',
+          options: [
+            { name: 'Redact', value: 'redact', description: 'Replace detected PII with placeholders' },
+            { name: 'Restore', value: 'restore', description: 'Restore placeholders after the LLM call' },
+          ],
+          default: 'redact',
+        },
+        {
+          displayName: 'Text',
+          name: 'text',
+          type: 'string',
+          typeOptions: { rows: 5 },
+          default: '={{$json.text}}',
+          required: true,
+        },
+        {
+          displayName: 'Request ID',
+          name: 'requestId',
+          type: 'string',
+          default: '={{$json.requestId}}',
+          required: true,
+          displayOptions: { show: { operation: ['restore'] } },
+        },
+        {
+          displayName: 'Idempotency Key',
+          name: 'idempotencyKey',
+          type: 'string',
+          default: '',
+          description: 'Optional stable key for safe Redact retries',
+          displayOptions: { show: { operation: ['redact'] } },
+        },
+      ],
+    };
+  }
+
+  async execute() {
+    const items = this.getInputData();
+    const credentials = await this.getCredentials('piiRedactorApi');
+    const output = [];
+
+    for (let index = 0; index < items.length; index++) {
+      try {
+        const operation = this.getNodeParameter('operation', index);
+        const text = this.getNodeParameter('text', index);
+        const body = operation === 'restore'
+          ? { text, requestId: this.getNodeParameter('requestId', index) }
+          : { text };
+        const headers = {};
+        if (operation === 'redact') {
+          const idempotencyKey = this.getNodeParameter('idempotencyKey', index, '');
+          if (idempotencyKey) headers['x-idempotency-key'] = idempotencyKey;
+        }
+
+        const response = await this.helpers.httpRequestWithAuthentication.call(
+          this,
+          'piiRedactorApi',
+          {
+            method: 'POST',
+            url: `${String(credentials.baseUrl).replace(/\/$/, '')}/v1/${operation}`,
+            headers,
+            body,
+            json: true,
+          },
+        );
+        output.push({ json: { ...items[index].json, ...response }, pairedItem: { item: index } });
+      } catch (error) {
+        if (!this.continueOnFail()) throw error;
+        output.push({ json: { ...items[index].json, error: error.message }, pairedItem: { item: index } });
+      }
+    }
+    return [output];
+  }
+}
+
+module.exports = { PiiRedactor };
