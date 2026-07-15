@@ -18,14 +18,20 @@ function detectIps(text) {
   const matches = [];
 
   for (const candidate of candidates) {
-    const value = candidate.value.replace(/\.$/, '');
-    const version = isIP(value);
+    const address = candidate.value.replace(/\.$/, '');
+    const version = isIP(address);
     if (!version) continue;
+    const addressEnd = candidate.start + address.length;
+    const cidrMatch = text.slice(addressEnd).match(/^\/(\d{1,3})(?!\d)/);
+    const prefixLength = cidrMatch ? Number(cidrMatch[1]) : null;
+    const validPrefix = prefixLength !== null && prefixLength <= (version === 4 ? 32 : 128);
+    const value = validPrefix ? `${address}${cidrMatch[0]}` : address;
     matches.push({
       type: 'IP_ADDRESS',
       value,
       normalized: value.toLowerCase(),
       version,
+      prefixLength: validPrefix ? prefixLength : null,
       start: candidate.start,
       end: candidate.start + value.length,
     });

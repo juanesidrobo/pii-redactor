@@ -5,6 +5,7 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const helmet = require('helmet');
 const { redact, restore } = require('../redact');
+const { DEFAULT_PHONE_COUNTRY, resolvePhoneCountry } = require('../detectors/phone');
 
 function secureEqual(actual, expected) {
   const actualBuffer = Buffer.from(actual || '');
@@ -19,7 +20,9 @@ function createApp(options) {
   const store = options.store;
   const apiKey = options.apiKey;
   const ttlSeconds = options.ttlSeconds || 900;
-  const defaultCountry = options.defaultCountry || 'CO';
+  const defaultPhoneCountry = resolvePhoneCountry({
+    phoneCountry: options.defaultPhoneCountry || DEFAULT_PHONE_COUNTRY,
+  });
   const app = express();
 
   app.disable('x-powered-by');
@@ -44,8 +47,13 @@ function createApp(options) {
   app.post('/v1/redact', async (req, res, next) => {
     try {
       const { text } = req.body || {};
+      const phoneCountry = resolvePhoneCountry({
+        phoneCountry: req.body?.phoneCountry || defaultPhoneCountry,
+      });
       const idempotencyKey = req.get('x-idempotency-key');
-      const bodyHash = createHash('sha256').update(typeof text === 'string' ? text : '').digest('hex');
+      const bodyHash = createHash('sha256')
+        .update(JSON.stringify({ text: typeof text === 'string' ? text : '', phoneCountry }))
+        .digest('hex');
 
       if (idempotencyKey) {
         const cached = await store.getIdempotency(idempotencyKey);
@@ -55,13 +63,14 @@ function createApp(options) {
         if (cached) return res.status(200).json(cached.response);
       }
 
-      const result = redact(text, { defaultCountry });
+      const result = redact(text, { phoneCountry });
       const requestId = randomUUID();
       await store.saveMapping(requestId, result.map, ttlSeconds);
       const response = {
         requestId,
         maskedText: result.maskedText,
         entitiesFound: result.entitiesFound,
+        phoneCountry,
         expiresIn: ttlSeconds,
       };
 

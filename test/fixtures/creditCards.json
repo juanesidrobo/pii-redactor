@@ -52,5 +52,23 @@
     "category": "edge",
     "text": "Pagó con la tarjeta 4111 1111 1111\n1111 según el ticket.",
     "expected": ["4111 1111 1111\n1111"]
+  },
+  {
+    "id": "card-010",
+    "category": "edge",
+    "text": "JCB de prueba 3530111333300000",
+    "expected": ["3530111333300000"]
+  },
+  {
+    "id": "card-011",
+    "category": "edge",
+    "text": "Diners de prueba 30569309025904",
+    "expected": ["30569309025904"]
+  },
+  {
+    "id": "card-012",
+    "category": "edge",
+    "text": "Visa histórica de 13 dígitos 4222222222222",
+    "expected": ["4222222222222"]
   }
 ]

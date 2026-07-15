@@ -5,7 +5,7 @@ services:
       API_KEY: ${API_KEY}
       REDIS_URL: redis://redis:6379
       PII_TTL_SECONDS: ${PII_TTL_SECONDS:-900}
-      DEFAULT_PHONE_COUNTRY: ${DEFAULT_PHONE_COUNTRY:-CO}
+      DEFAULT_PHONE_COUNTRY: ${DEFAULT_PHONE_COUNTRY:-US}
     ports:
       - "3000:3000"
     depends_on:

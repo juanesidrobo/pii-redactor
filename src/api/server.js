@@ -14,7 +14,7 @@ async function main() {
     store,
     apiKey,
     ttlSeconds: Number(process.env.PII_TTL_SECONDS || 900),
-    defaultCountry: process.env.DEFAULT_PHONE_COUNTRY || 'CO',
+    defaultPhoneCountry: process.env.DEFAULT_PHONE_COUNTRY || 'US',
     rateLimitMax: Number(process.env.RATE_LIMIT_MAX || 120),
   });
   const port = Number(process.env.PORT || 3000);

@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { luhnCheck } = require('../src/detectors/creditCard');
+const { detectEmails } = require('../src/detectors/email');
 const { isValidIban } = require('../src/detectors/iban');
 const {
   isValidAadhaar,
@@ -14,6 +15,17 @@ const {
   isValidSpanishId,
   isValidUsSsn,
 } = require('../src/detectors/nationalId');
+const {
+  isValidArgentinaDni,
+  isValidAustralianTfn,
+  isValidCodiceFiscale,
+  isValidCurp,
+  isValidFrenchNir,
+  isValidGermanTaxId,
+  isValidJapaneseMyNumber,
+  isValidNino,
+  isValidSouthAfricanId,
+} = require('../src/detectors/nationalIdAdditional');
 const { detectAll, redact, restore } = require('../src/redact');
 const { RedisStore } = require('../src/store/redisStore');
 
@@ -38,6 +50,13 @@ test('resolves cross-type overlaps without corrupting email text', () => {
   assert.deepEqual(result.entitiesFound, { EMAIL: 1 });
 });
 
+test('supports IDN email domains while excluding unsupported RFC forms', () => {
+  const [email] = detectEmails('Contacto User@mañana.com');
+  assert.equal(email.value, 'User@mañana.com');
+  assert.equal(email.normalized, 'User@xn--maana-pta.com');
+  assert.deepEqual(detectEmails('"john.doe"@example.com user@[192.0.2.1] josé@example.com'), []);
+});
+
 test('does not detect invalid long numbers or trivial Luhn sequences', () => {
   assert.deepEqual(detectAll('Pedido 1234567890123456, 0000000000000 y 4111 1111 1111 1111 9999'), []);
   assert.equal(luhnCheck('0000000000000'), false);
@@ -54,6 +73,7 @@ test('validates IBAN checksum', () => {
 test('does not confuse ambiguous acronyms with words in other languages', () => {
   assert.deepEqual(detectAll('El proceso terminó sin 130 692 544 registros.'), []);
   assert.deepEqual(detectAll('The operator can run 12345678-5 checks.'), []);
+  assert.equal(redact('Llámame sin demora al (415) 555-0132').entitiesFound.PHONE, 1);
 });
 
 test('validates national identifiers with country-specific algorithms', () => {
@@ -66,11 +86,35 @@ test('validates national identifiers with country-specific algorithms', () => {
     [isValidChileanRun, '12.345.678-5', '12.345.678-9'],
     [isValidAadhaar, '2345 6789 0124', '2345 6789 0123'],
     [isValidChineseResidentId, '11010519491231002X', '11010519491331002X'],
+    [isValidCurp, 'GODE561231HDFRRN00', 'GODE561231HDFRRN09'],
+    [isValidArgentinaDni, '12.345.678', '123.456.789'],
+    [isValidNino, 'AB 12 34 56 C', 'QQ 12 34 56 A'],
+    [isValidGermanTaxId, '12345678911', '12345678912'],
+    [isValidFrenchNir, '190017505600195', '190017505600194'],
+    [isValidCodiceFiscale, 'RSSMRA85T10H501C', 'RSSMRA85T10H501D'],
+    [isValidAustralianTfn, '123 456 782', '123 456 789'],
+    [isValidJapaneseMyNumber, '1234-5678-9018', '1234-5678-9019'],
+    [isValidSouthAfricanId, '9001010008083', '9001010008084'],
   ];
   for (const [validator, valid, invalid] of checks) {
     assert.equal(validator(valid), true);
     assert.equal(validator(invalid), false);
   }
+});
+
+test('uses US phone fallback and masks extensions as one entity', () => {
+  const result = redact('Call (415) 555-0132 ext. 204');
+  assert.equal(result.maskedText, 'Call {{PHONE_1}}');
+  assert.equal(result.entities[0].country, 'US');
+  assert.equal(result.entities[0].extension, '204');
+  assert.equal(result.entities[0].normalized, 'tel:+14155550132;ext=204');
+  assert.throws(() => redact('Call 123', { phoneCountry: 'XX' }), /unsupported phone country/);
+});
+
+test('handles adversarial structured input without producing invalid spans', () => {
+  const text = `${'a'.repeat(100_000)}@${'b'.repeat(1_000)} ${':'.repeat(50_000)} ${'1 '.repeat(20_000)}`;
+  const entities = detectAll(text);
+  assert.ok(entities.every((entity) => text.slice(entity.start, entity.end) === entity.value));
 });
 
 test('returns exact spans and metadata for international structured PII', () => {
@@ -85,6 +129,13 @@ test('returns exact spans and metadata for international structured PII', () => 
   assert.equal(entities[0].documentType, 'DNI_NIE');
   assert.equal(entities[1].country, 'GB');
   assert.equal(entities[2].version, 6);
+});
+
+test('includes valid CIDR prefixes but leaves ports outside the IP span', () => {
+  const result = redact('Networks 10.0.0.0/8 and [2001:db8::1]:443');
+  assert.equal(result.maskedText, 'Networks {{IP_ADDRESS_1}} and [{{IP_ADDRESS_2}}]:443');
+  assert.equal(result.entities[0].prefixLength, 8);
+  assert.equal(result.entities[1].prefixLength, null);
 });
 
 test('avoids collisions with placeholders already present in input', () => {

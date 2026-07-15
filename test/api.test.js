@@ -62,3 +62,14 @@ test('supports safe Redact retries and rejects key reuse with another body', () 
   const conflict = await post(baseUrl, '/v1/redact', { text: 'otro@example.com' }, headers);
   assert.equal(conflict.status, 409);
 }));
+
+test('supports a per-request phone country with US as fallback', () => withServer(async (baseUrl) => {
+  const auth = { 'x-api-key': 'test-secret' };
+  const british = await post(baseUrl, '/v1/redact', { text: 'Call 020 7946 0958', phoneCountry: 'GB' }, auth);
+  const result = await british.json();
+  assert.equal(result.maskedText, 'Call {{PHONE_1}}');
+  assert.equal(result.phoneCountry, 'GB');
+
+  const invalid = await post(baseUrl, '/v1/redact', { text: 'Call me', phoneCountry: 'XX' }, auth);
+  assert.equal(invalid.status, 400);
+}));

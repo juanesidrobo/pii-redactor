@@ -38,6 +38,19 @@ function spansAreValid(text, entities) {
   ));
 }
 
+function expectedLocationsMatch(text, entities, expectedValues) {
+  const remaining = [...entities];
+  return expectedValues.every((value) => {
+    const expectedStart = text.indexOf(value);
+    const entityIndex = remaining.findIndex((entity) => (
+      entity.value === value && entity.start === expectedStart && entity.end === expectedStart + value.length
+    ));
+    if (entityIndex === -1) return false;
+    remaining.splice(entityIndex, 1);
+    return true;
+  });
+}
+
 let totalCases = 0;
 let passedCases = 0;
 const failures = [];
@@ -48,12 +61,13 @@ for (const { file, type } of FIXTURES) {
 
   for (const testCase of cases) {
     totalCases++;
-    const allEntities = detectAll(testCase.text);
+    const allEntities = detectAll(testCase.text, testCase.options || {});
     const found = allEntities.filter((e) => e.type === type).map((e) => e.value);
     const unexpectedTypes = allEntities.filter((e) => e.type !== type);
     const ok = sameSet(found, testCase.expected) &&
       metadataMatches(allEntities.filter((e) => e.type === type), testCase) &&
       spansAreValid(testCase.text, allEntities) &&
+      expectedLocationsMatch(testCase.text, allEntities.filter((e) => e.type === type), testCase.expected) &&
       unexpectedTypes.length === 0;
 
     if (ok) {

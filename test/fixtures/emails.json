@@ -58,5 +58,77 @@
     "category": "false_positive_trap",
     "text": "El archivo se llama reporte@2024final.pdf",
     "expected": []
+  },
+  {
+    "id": "email-011",
+    "category": "standard",
+    "text": "Contacto internacional usuario@mañana.com",
+    "expected": ["usuario@mañana.com"]
+  },
+  {
+    "id": "email-012",
+    "category": "edge",
+    "text": "Versión punycode usuario@xn--maana-pta.com",
+    "expected": ["usuario@xn--maana-pta.com"]
+  },
+  {
+    "id": "email-013",
+    "category": "edge",
+    "text": "Dominio chino user@例子.中国",
+    "expected": ["user@例子.中国"]
+  },
+  {
+    "id": "email-014",
+    "category": "edge",
+    "text": "Nuevo TLD curator@example.museum",
+    "expected": ["curator@example.museum"]
+  },
+  {
+    "id": "email-015",
+    "category": "edge",
+    "text": "Apostrophe o'hara+tag@example.ie",
+    "expected": ["o'hara+tag@example.ie"]
+  },
+  {
+    "id": "email-016",
+    "category": "edge",
+    "text": "Ancho completo user@ｅｘａｍｐｌｅ．ｃｏｍ",
+    "expected": ["user@ｅｘａｍｐｌｅ．ｃｏｍ"]
+  },
+  {
+    "id": "email-017",
+    "category": "false_positive_trap",
+    "text": "No aceptar foo..bar@example.com ni .foo@example.com",
+    "expected": []
+  },
+  {
+    "id": "email-018",
+    "category": "false_positive_trap",
+    "text": "SMTPUTF8 josé@example.com queda fuera del MVP.",
+    "expected": []
+  },
+  {
+    "id": "email-019",
+    "category": "false_positive_trap",
+    "text": "Quoted local-part \"john.doe\"@example.com no se admite.",
+    "expected": []
+  },
+  {
+    "id": "email-020",
+    "category": "false_positive_trap",
+    "text": "TLD inexistente user@example.invalidtld",
+    "expected": []
+  },
+  {
+    "id": "email-021",
+    "category": "false_positive_trap",
+    "text": "Un sufijo solo user@co.uk no es dominio registrable.",
+    "expected": []
+  },
+  {
+    "id": "email-022",
+    "category": "false_positive_trap",
+    "text": "Dominios inválidos a@-example.com y b@example-.com",
+    "expected": []
   }
 ]

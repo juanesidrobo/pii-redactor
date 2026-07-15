@@ -9,13 +9,15 @@
     "id": "phone-002",
     "category": "standard",
     "text": "Mi número es 300 123 4567",
-    "expected": ["300 123 4567"]
+    "expected": ["300 123 4567"],
+    "options": { "phoneCountry": "CO" }
   },
   {
     "id": "phone-003",
     "category": "standard",
     "text": "Puedes marcar al (601) 234 5678 en horario de oficina.",
-    "expected": ["(601) 234 5678"]
+    "expected": ["(601) 234 5678"],
+    "options": { "phoneCountry": "CO" }
   },
   {
     "id": "phone-004",
@@ -27,7 +29,8 @@
     "id": "phone-005",
     "category": "edge",
     "text": "Sin separadores: 3001234567",
-    "expected": ["3001234567"]
+    "expected": ["3001234567"],
+    "options": { "phoneCountry": "CO" }
   },
   {
     "id": "phone-006",
@@ -51,12 +54,66 @@
     "id": "phone-009",
     "category": "standard",
     "text": "Contactos: 300 123 4567 y 310 987 6543",
-    "expected": ["300 123 4567", "310 987 6543"]
+    "expected": ["300 123 4567", "310 987 6543"],
+    "options": { "phoneCountry": "CO" }
   },
   {
     "id": "phone-010",
     "category": "edge",
     "text": "Número fijo local: 601-234-5678",
-    "expected": ["601-234-5678"]
+    "expected": ["601-234-5678"],
+    "options": { "phoneCountry": "CO" }
+  },
+  {
+    "id": "phone-011",
+    "category": "standard",
+    "text": "US local number: (415) 555-0132",
+    "expected": ["(415) 555-0132"]
+  },
+  {
+    "id": "phone-012",
+    "category": "edge",
+    "text": "Call +1 415 555 0132 ext. 204 for support.",
+    "expected": ["+1 415 555 0132 ext. 204"]
+  },
+  {
+    "id": "phone-013",
+    "category": "standard",
+    "text": "Número local español 612 34 56 78",
+    "expected": ["612 34 56 78"],
+    "options": { "phoneCountry": "ES" }
+  },
+  {
+    "id": "phone-014",
+    "category": "standard",
+    "text": "UK office 020 7946 0958",
+    "expected": ["020 7946 0958"],
+    "options": { "phoneCountry": "GB" }
+  },
+  {
+    "id": "phone-015",
+    "category": "standard",
+    "text": "Brazil office 11 2345-6789",
+    "expected": ["11 2345-6789"],
+    "options": { "phoneCountry": "BR" }
+  },
+  {
+    "id": "phone-016",
+    "category": "edge",
+    "text": "Japan international +81 3-1234-5678",
+    "expected": ["+81 3-1234-5678"]
+  },
+  {
+    "id": "phone-017",
+    "category": "edge",
+    "text": "Australia local (02) 9374 4000",
+    "expected": ["(02) 9374 4000"],
+    "options": { "phoneCountry": "AU" }
+  },
+  {
+    "id": "phone-018",
+    "category": "false_positive_trap",
+    "text": "US order number 1234567890 is not a valid phone.",
+    "expected": []
   }
 ]

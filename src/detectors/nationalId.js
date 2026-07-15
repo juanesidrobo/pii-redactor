@@ -1,5 +1,7 @@
 'use strict';
 
+const additional = require('./nationalIdAdditional');
+
 function digits(value) {
   return value.replace(/\D/g, '');
 }
@@ -185,6 +187,7 @@ const DOCUMENTS = [
     regex: /(?:居民身份证(?:号码)?|公民身份号码|身份证号?|Chinese\s+(?:resident|national)\s+ID(?:\s+number)?)\s*[:：#=-]?\s*(\d{17}[0-9X])(?=$|[^\p{L}\p{N}])/giu,
     normalize: (value) => value.toUpperCase(), validate: isValidChineseResidentId,
   },
+  ...additional.ADDITIONAL_DOCUMENTS,
 ];
 
 function detectNationalIds(text) {
@@ -220,4 +223,5 @@ module.exports = {
   isValidPesel,
   isValidSpanishId,
   isValidUsSsn,
+  ...additional,
 };

@@ -5,6 +5,9 @@ const path = require('path');
 const { detectAll } = require('../src/redact');
 const { FIXTURES } = require('./fixtureConfig');
 
+const MIN_PRECISION = 0.99;
+const MIN_RECALL = 0.95;
+
 function loadFixture(file) {
   return JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', file), 'utf8'));
 }
@@ -29,6 +32,7 @@ const cases = FIXTURES.flatMap(({ file, type }) => (
 
 console.log('Reporte de precisión / recall - capa de patrones');
 console.log('='.repeat(60));
+let thresholdFailures = 0;
 
 for (const { type } of FIXTURES) {
   let tp = 0;
@@ -38,7 +42,7 @@ for (const { type } of FIXTURES) {
   const countryTally = {};
 
   for (const testCase of cases) {
-    const foundEntities = detectAll(testCase.text).filter((entity) => entity.type === type);
+    const foundEntities = detectAll(testCase.text, testCase.options || {}).filter((entity) => entity.type === type);
     const found = foundEntities.map((entity) => entity.value);
     const expected = testCase.expectedType === type ? testCase.expected : [];
     const falsePositives = difference(found, expected);
@@ -65,6 +69,7 @@ for (const { type } of FIXTURES) {
   const precision = tp + fp === 0 ? 1 : tp / (tp + fp);
   const recall = tp + fn === 0 ? 1 : tp / (tp + fn);
   const f1 = precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
+  if (precision < MIN_PRECISION || recall < MIN_RECALL) thresholdFailures++;
 
   console.log(`\n${type}`);
   console.log(`  precision: ${pct(precision)}  (${tp} correctos, ${fp} falsos positivos)`);
@@ -85,3 +90,5 @@ for (const { type } of FIXTURES) {
 console.log(`\n${'='.repeat(60)}`);
 console.log(`Cada tipo se evalúa contra los ${cases.length} textos para detectar`);
 console.log('falsos positivos cruzados entre todos los detectores.');
+console.log(`Umbrales: precisión >= ${pct(MIN_PRECISION)}, recall >= ${pct(MIN_RECALL)}.`);
+if (thresholdFailures > 0) process.exitCode = 1;

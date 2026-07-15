@@ -42,6 +42,15 @@ class PiiRedactor {
           displayOptions: { show: { operation: ['restore'] } },
         },
         {
+          displayName: 'Default Phone Country',
+          name: 'phoneCountry',
+          type: 'string',
+          default: 'US',
+          required: true,
+          description: 'ISO 3166-1 alpha-2 country used for local phone numbers',
+          displayOptions: { show: { operation: ['redact'] } },
+        },
+        {
           displayName: 'Idempotency Key',
           name: 'idempotencyKey',
           type: 'string',
@@ -64,7 +73,7 @@ class PiiRedactor {
         const text = this.getNodeParameter('text', index);
         const body = operation === 'restore'
           ? { text, requestId: this.getNodeParameter('requestId', index) }
-          : { text };
+          : { text, phoneCountry: this.getNodeParameter('phoneCountry', index, 'US') };
         const headers = {};
         if (operation === 'redact') {
           const idempotencyKey = this.getNodeParameter('idempotencyKey', index, '');
