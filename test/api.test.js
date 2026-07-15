@@ -21,7 +21,7 @@ async function withServer(run) {
 async function post(baseUrl, path, body, headers = {}) {
   return fetch(`${baseUrl}${path}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...headers },
+    headers: { 'content-type': 'application/json', connection: 'close', ...headers },
     body: JSON.stringify(body),
   });
 }

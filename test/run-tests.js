@@ -3,12 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { detectAll } = require('../src/redact');
-
-const FIXTURES = [
-  { file: 'emails.json', type: 'EMAIL' },
-  { file: 'phones.json', type: 'PHONE' },
-  { file: 'creditCards.json', type: 'CREDIT_CARD' },
-];
+const { FIXTURES } = require('./fixtureConfig');
 
 function loadFixture(file) {
   const filePath = path.join(__dirname, 'fixtures', file);
@@ -24,6 +19,25 @@ function sameSet(a, b) {
   );
 }
 
+function metadataMatches(entities, testCase) {
+  if (testCase.expected.length === 0) return true;
+  if (testCase.country && entities.some((entity) => entity.country !== testCase.country)) return false;
+  if (testCase.countries && !sameSet(entities.map((entity) => entity.country), testCase.countries)) return false;
+  if (testCase.documentType && entities.some((entity) => entity.documentType !== testCase.documentType)) return false;
+  return true;
+}
+
+function spansAreValid(text, entities) {
+  return entities.every((entity, index) => (
+    Number.isInteger(entity.start) &&
+    Number.isInteger(entity.end) &&
+    entity.start >= 0 &&
+    entity.end > entity.start &&
+    text.slice(entity.start, entity.end) === entity.value &&
+    (index === 0 || entities[index - 1].end <= entity.start)
+  ));
+}
+
 let totalCases = 0;
 let passedCases = 0;
 const failures = [];
@@ -37,7 +51,10 @@ for (const { file, type } of FIXTURES) {
     const allEntities = detectAll(testCase.text);
     const found = allEntities.filter((e) => e.type === type).map((e) => e.value);
     const unexpectedTypes = allEntities.filter((e) => e.type !== type);
-    const ok = sameSet(found, testCase.expected) && unexpectedTypes.length === 0;
+    const ok = sameSet(found, testCase.expected) &&
+      metadataMatches(allEntities.filter((e) => e.type === type), testCase) &&
+      spansAreValid(testCase.text, allEntities) &&
+      unexpectedTypes.length === 0;
 
     if (ok) {
       passedCases++;

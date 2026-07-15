@@ -3,12 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { detectAll } = require('../src/redact');
-
-const FIXTURES = [
-  { file: 'emails.json', type: 'EMAIL' },
-  { file: 'phones.json', type: 'PHONE' },
-  { file: 'creditCards.json', type: 'CREDIT_CARD' },
-];
+const { FIXTURES } = require('./fixtureConfig');
 
 function loadFixture(file) {
   return JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', file), 'utf8'));
@@ -40,11 +35,11 @@ for (const { type } of FIXTURES) {
   let fp = 0;
   let fn = 0;
   const categoryTally = {};
+  const countryTally = {};
 
   for (const testCase of cases) {
-    const found = detectAll(testCase.text)
-      .filter((entity) => entity.type === type)
-      .map((entity) => entity.value);
+    const foundEntities = detectAll(testCase.text).filter((entity) => entity.type === type);
+    const found = foundEntities.map((entity) => entity.value);
     const expected = testCase.expectedType === type ? testCase.expected : [];
     const falsePositives = difference(found, expected);
     const falseNegatives = difference(expected, found);
@@ -56,6 +51,15 @@ for (const { type } of FIXTURES) {
     const tally = categoryTally[testCase.category] ||= { ok: 0, total: 0 };
     tally.total++;
     if (falsePositives.length === 0 && falseNegatives.length === 0) tally.ok++;
+    const expectedCountries = testCase.countries || (testCase.country ? [testCase.country] : []);
+    if (testCase.expectedType === type) {
+      for (const expectedCountry of expectedCountries) {
+        const country = countryTally[expectedCountry] ||= { ok: 0, total: 0 };
+        country.total++;
+        const metadataMatches = found.length === 0 || foundEntities.some((entity) => entity.country === expectedCountry);
+        if (falsePositives.length === 0 && falseNegatives.length === 0 && metadataMatches) country.ok++;
+      }
+    }
   }
 
   const precision = tp + fp === 0 ? 1 : tp / (tp + fp);
@@ -70,8 +74,14 @@ for (const { type } of FIXTURES) {
   for (const [category, tally] of Object.entries(categoryTally)) {
     console.log(`    ${category.padEnd(22)} ${tally.ok}/${tally.total}`);
   }
+  if (Object.keys(countryTally).length > 0) {
+    console.log('  por país:');
+    for (const [country, tally] of Object.entries(countryTally)) {
+      console.log(`    ${country.padEnd(22)} ${tally.ok}/${tally.total}`);
+    }
+  }
 }
 
 console.log(`\n${'='.repeat(60)}`);
-console.log('Cada tipo se evalúa contra los 29 textos para detectar falsos');
-console.log('positivos cruzados entre correos, teléfonos y tarjetas.');
+console.log(`Cada tipo se evalúa contra los ${cases.length} textos para detectar`);
+console.log('falsos positivos cruzados entre todos los detectores.');

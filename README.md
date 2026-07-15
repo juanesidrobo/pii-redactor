@@ -11,7 +11,13 @@ no una garantía de detección absoluta.
 - Tarjetas de 13-19 dígitos mediante checksum de Luhn.
 - Direcciones IPv4 e IPv6 mediante validación de Node.js.
 - IBAN mediante checksum módulo 97.
-- Cédulas colombianas cuando existe contexto explícito como `cédula` o `CC`.
+- Documentos nacionales con contexto explícito para Colombia, Estados Unidos,
+  Canadá, España, Polonia, Brasil, Chile, India y China.
+
+La cobertura de documentos es explícita por país: no se intenta clasificar
+cualquier número como una identificación “global”. Un checksum correcto solo
+indica que el formato es plausible; no confirma que el documento exista,
+esté vigente o pertenezca a una persona.
 
 Nombres, direcciones postales y organizaciones requieren una futura capa NER.
 
@@ -29,6 +35,8 @@ npm run demo
 
 Los tests incluyen el motor, falsos positivos cruzados, restauración, colisiones
 de placeholders, API, autenticación, idempotencia y consumo único del mapa.
+Las métricas evalúan todos los detectores contra todo el corpus y muestran
+desglose por país cuando corresponde.
 
 ## API
 
