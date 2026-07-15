@@ -1,4 +1,4 @@
-# pii-redactor
+# pii-redactor V1
 
 Detecta y enmascara PII antes de enviar texto a un LLM y restaura los valores
 después de recibir la respuesta. Es una capa de protección de mejor esfuerzo,
