@@ -1,0 +1,128 @@
+[
+  {
+    "id": "ip-001",
+    "category": "standard",
+    "text": "La conexión llegó desde 203.0.113.42.",
+    "expected": ["203.0.113.42"]
+  },
+  {
+    "id": "ip-002",
+    "category": "standard",
+    "text": "El servidor interno usa 192.168.1.10 como dirección.",
+    "expected": ["192.168.1.10"]
+  },
+  {
+    "id": "ip-003",
+    "category": "edge",
+    "text": "DNS primario 8.8.8.8 y secundario 1.1.1.1",
+    "expected": ["8.8.8.8", "1.1.1.1"]
+  },
+  {
+    "id": "ip-004",
+    "category": "standard",
+    "text": "La IPv6 observada fue 2001:db8::1.",
+    "expected": ["2001:db8::1"]
+  },
+  {
+    "id": "ip-005",
+    "category": "edge",
+    "text": "Dirección expandida: 2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+    "expected": ["2001:0db8:85a3:0000:0000:8a2e:0370:7334"]
+  },
+  {
+    "id": "ip-006",
+    "category": "edge",
+    "text": "El loopback IPv6 es ::1",
+    "expected": ["::1"]
+  },
+  {
+    "id": "ip-007",
+    "category": "edge",
+    "text": "Origen IPv4 mapeado: ::ffff:192.0.2.128",
+    "expected": ["::ffff:192.0.2.128"]
+  },
+  {
+    "id": "ip-008",
+    "category": "edge",
+    "text": "Enlace local fe80::1%eth0 reportado por el host.",
+    "expected": ["fe80::1%eth0"]
+  },
+  {
+    "id": "ip-009",
+    "category": "edge",
+    "text": "Abre https://[2001:db8::2]/status para revisar.",
+    "expected": ["2001:db8::2"]
+  },
+  {
+    "id": "ip-010",
+    "category": "false_positive_trap",
+    "text": "La dirección escrita como 999.10.10.10 no es válida.",
+    "expected": []
+  },
+  {
+    "id": "ip-011",
+    "category": "false_positive_trap",
+    "text": "La versión instalada es 1.2.3 y el build es 4567.",
+    "expected": []
+  },
+  {
+    "id": "ip-012",
+    "category": "false_positive_trap",
+    "text": "La secuencia 192.168.1.1.5 no representa una dirección IP.",
+    "expected": []
+  },
+  {
+    "id": "ip-013",
+    "category": "false_positive_trap",
+    "text": "IPv6 inválida: 2001:db8:::1",
+    "expected": []
+  },
+  {
+    "id": "ip-014",
+    "category": "negative",
+    "text": "El servidor respondió correctamente esta mañana.",
+    "expected": []
+  },
+  {
+    "id": "ip-015",
+    "category": "standard",
+    "text": "La red privada es 10.0.0.0/8.",
+    "expected": ["10.0.0.0/8"]
+  },
+  {
+    "id": "ip-016",
+    "category": "standard",
+    "text": "Prefijo IPv6 2001:db8::/32 para documentación.",
+    "expected": ["2001:db8::/32"]
+  },
+  {
+    "id": "ip-017",
+    "category": "edge",
+    "text": "Conecta a 192.168.1.10:443 usando TLS.",
+    "expected": ["192.168.1.10"]
+  },
+  {
+    "id": "ip-018",
+    "category": "edge",
+    "text": "Endpoint [2001:db8::5]:8443 disponible.",
+    "expected": ["2001:db8::5"]
+  },
+  {
+    "id": "ip-019",
+    "category": "edge",
+    "text": "Prefijo IPv4 imposible 192.168.1.1/33 conserva solo la IP.",
+    "expected": ["192.168.1.1"]
+  },
+  {
+    "id": "ip-020",
+    "category": "edge",
+    "text": "Prefijo IPv6 imposible 2001:db8::1/129 conserva solo la IP.",
+    "expected": ["2001:db8::1"]
+  },
+  {
+    "id": "ip-021",
+    "category": "standard",
+    "text": "Multicast IPv4 224.0.0.1 y link-local 169.254.1.1",
+    "expected": ["224.0.0.1", "169.254.1.1"]
+  }
+]

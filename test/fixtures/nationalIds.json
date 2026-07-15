@@ -1,0 +1,423 @@
+[
+  {
+    "id": "national-id-001",
+    "category": "standard",
+    "text": "Cédula de ciudadanía: 1.234.567.890",
+    "expected": ["1.234.567.890"],
+    "country": "CO",
+    "documentType": "CC"
+  },
+  {
+    "id": "national-id-002",
+    "category": "edge",
+    "text": "C.C. número 79876543",
+    "expected": ["79876543"],
+    "country": "CO",
+    "documentType": "CC"
+  },
+  {
+    "id": "national-id-003",
+    "category": "standard",
+    "text": "SSN: 123-45-6789",
+    "expected": ["123-45-6789"],
+    "country": "US",
+    "documentType": "SSN"
+  },
+  {
+    "id": "national-id-004",
+    "category": "edge",
+    "text": "Social Security Number 219 09 9999",
+    "expected": ["219 09 9999"],
+    "country": "US",
+    "documentType": "SSN"
+  },
+  {
+    "id": "national-id-005",
+    "category": "false_positive_trap",
+    "text": "SSN 666-12-3456 usa un área no asignable.",
+    "expected": [],
+    "country": "US"
+  },
+  {
+    "id": "national-id-006",
+    "category": "standard",
+    "text": "Canadian SIN: 130 692 544",
+    "expected": ["130 692 544"],
+    "country": "CA",
+    "documentType": "SIN"
+  },
+  {
+    "id": "national-id-007",
+    "category": "edge",
+    "text": "NAS no. 130-692-544",
+    "expected": ["130-692-544"],
+    "country": "CA",
+    "documentType": "SIN"
+  },
+  {
+    "id": "national-id-008",
+    "category": "false_positive_trap",
+    "text": "SIN 130 692 545 tiene checksum incorrecto.",
+    "expected": [],
+    "country": "CA"
+  },
+  {
+    "id": "national-id-009",
+    "category": "standard",
+    "text": "DNI: 12345678Z",
+    "expected": ["12345678Z"],
+    "country": "ES",
+    "documentType": "DNI_NIE"
+  },
+  {
+    "id": "national-id-010",
+    "category": "edge",
+    "text": "NIE X1234567L",
+    "expected": ["X1234567L"],
+    "country": "ES",
+    "documentType": "DNI_NIE"
+  },
+  {
+    "id": "national-id-011",
+    "category": "false_positive_trap",
+    "text": "DNI 12345678A tiene una letra de control incorrecta.",
+    "expected": [],
+    "country": "ES"
+  },
+  {
+    "id": "national-id-012",
+    "category": "standard",
+    "text": "PESEL: 44051401458",
+    "expected": ["44051401458"],
+    "country": "PL",
+    "documentType": "PESEL"
+  },
+  {
+    "id": "national-id-013",
+    "category": "edge",
+    "text": "numer PESEL 02070803628",
+    "expected": ["02070803628"],
+    "country": "PL",
+    "documentType": "PESEL"
+  },
+  {
+    "id": "national-id-014",
+    "category": "false_positive_trap",
+    "text": "PESEL 02320803628 contiene un mes imposible.",
+    "expected": [],
+    "country": "PL"
+  },
+  {
+    "id": "national-id-015",
+    "category": "standard",
+    "text": "CPF: 529.982.247-25",
+    "expected": ["529.982.247-25"],
+    "country": "BR",
+    "documentType": "CPF"
+  },
+  {
+    "id": "national-id-016",
+    "category": "edge",
+    "text": "CPF 11144477735",
+    "expected": ["11144477735"],
+    "country": "BR",
+    "documentType": "CPF"
+  },
+  {
+    "id": "national-id-017",
+    "category": "false_positive_trap",
+    "text": "CPF 111.111.111-11 no debe aceptarse.",
+    "expected": [],
+    "country": "BR"
+  },
+  {
+    "id": "national-id-018",
+    "category": "standard",
+    "text": "RUN: 12.345.678-5",
+    "expected": ["12.345.678-5"],
+    "country": "CL",
+    "documentType": "RUN"
+  },
+  {
+    "id": "national-id-019",
+    "category": "edge",
+    "text": "rol único nacional 12345678-5",
+    "expected": ["12345678-5"],
+    "country": "CL",
+    "documentType": "RUN"
+  },
+  {
+    "id": "national-id-020",
+    "category": "false_positive_trap",
+    "text": "RUN 12.345.678-9 tiene verificador incorrecto.",
+    "expected": [],
+    "country": "CL"
+  },
+  {
+    "id": "national-id-021",
+    "category": "standard",
+    "text": "Aadhaar: 2345 6789 0124",
+    "expected": ["2345 6789 0124"],
+    "country": "IN",
+    "documentType": "AADHAAR"
+  },
+  {
+    "id": "national-id-022",
+    "category": "false_positive_trap",
+    "text": "Aadhaar 2345 6789 0123 tiene Verhoeff incorrecto.",
+    "expected": [],
+    "country": "IN"
+  },
+  {
+    "id": "national-id-023",
+    "category": "standard",
+    "text": "公民身份号码: 11010519491231002X",
+    "expected": ["11010519491231002X"],
+    "country": "CN",
+    "documentType": "PRC_RESIDENT_ID"
+  },
+  {
+    "id": "national-id-024",
+    "category": "false_positive_trap",
+    "text": "Chinese resident ID 11010519491331002X has an impossible date.",
+    "expected": [],
+    "country": "CN"
+  },
+  {
+    "id": "national-id-025",
+    "category": "false_positive_trap",
+    "text": "El pedido 4521067823 no tiene contexto de identidad.",
+    "expected": []
+  },
+  {
+    "id": "national-id-026",
+    "category": "false_positive_trap",
+    "text": "La referencia 12345678Z aparece sin etiqueta de documento.",
+    "expected": []
+  },
+  {
+    "id": "national-id-027",
+    "category": "negative",
+    "text": "El cliente todavía no ha enviado un documento de identidad.",
+    "expected": []
+  },
+  {
+    "id": "national-id-028",
+    "category": "false_positive_trap",
+    "text": "El proceso terminó sin 130 692 544 registros pendientes.",
+    "expected": []
+  },
+  {
+    "id": "national-id-029",
+    "category": "false_positive_trap",
+    "text": "The operator can run 12345678-5 checks per batch.",
+    "expected": []
+  },
+  {
+    "id": "national-id-030",
+    "category": "standard",
+    "text": "CURP: GODE561231HDFRRN00",
+    "expected": ["GODE561231HDFRRN00"],
+    "country": "MX",
+    "documentType": "CURP"
+  },
+  {
+    "id": "national-id-031",
+    "category": "edge",
+    "text": "Clave única de registro de población gode561231hdfrrn00",
+    "expected": ["gode561231hdfrrn00"],
+    "country": "MX",
+    "documentType": "CURP"
+  },
+  {
+    "id": "national-id-032",
+    "category": "false_positive_trap",
+    "text": "CURP GODE561231HDFRRN09 tiene checksum incorrecto.",
+    "expected": [],
+    "country": "MX"
+  },
+  {
+    "id": "national-id-033",
+    "category": "standard",
+    "text": "DNI argentino: 12.345.678",
+    "expected": ["12.345.678"],
+    "country": "AR",
+    "documentType": "DNI"
+  },
+  {
+    "id": "national-id-034",
+    "category": "edge",
+    "text": "Documento Nacional de Identidad argentino número 12345678",
+    "expected": ["12345678"],
+    "country": "AR",
+    "documentType": "DNI"
+  },
+  {
+    "id": "national-id-035",
+    "category": "false_positive_trap",
+    "text": "DNI argentino 123456789 tiene nueve dígitos.",
+    "expected": [],
+    "country": "AR"
+  },
+  {
+    "id": "national-id-036",
+    "category": "standard",
+    "text": "NINO: AB 12 34 56 C",
+    "expected": ["AB 12 34 56 C"],
+    "country": "GB",
+    "documentType": "NINO"
+  },
+  {
+    "id": "national-id-037",
+    "category": "edge",
+    "text": "National Insurance Number AB123456C",
+    "expected": ["AB123456C"],
+    "country": "GB",
+    "documentType": "NINO"
+  },
+  {
+    "id": "national-id-038",
+    "category": "false_positive_trap",
+    "text": "NINO QQ 12 34 56 A usa letras prohibidas.",
+    "expected": [],
+    "country": "GB"
+  },
+  {
+    "id": "national-id-039",
+    "category": "standard",
+    "text": "Steuer-ID: 12345678911",
+    "expected": ["12345678911"],
+    "country": "DE",
+    "documentType": "STEUER_ID"
+  },
+  {
+    "id": "national-id-040",
+    "category": "edge",
+    "text": "Steueridentifikationsnummer 12 345 678 911",
+    "expected": ["12 345 678 911"],
+    "country": "DE",
+    "documentType": "STEUER_ID"
+  },
+  {
+    "id": "national-id-041",
+    "category": "false_positive_trap",
+    "text": "German tax ID 12345678912 tiene control incorrecto.",
+    "expected": [],
+    "country": "DE"
+  },
+  {
+    "id": "national-id-042",
+    "category": "standard",
+    "text": "NIR: 190017505600195",
+    "expected": ["190017505600195"],
+    "country": "FR",
+    "documentType": "NIR"
+  },
+  {
+    "id": "national-id-043",
+    "category": "edge",
+    "text": "Numéro de sécurité sociale 1 90 01 75 056 001 95",
+    "expected": ["1 90 01 75 056 001 95"],
+    "country": "FR",
+    "documentType": "NIR"
+  },
+  {
+    "id": "national-id-044",
+    "category": "false_positive_trap",
+    "text": "NIR 190017505600194 tiene clave incorrecta.",
+    "expected": [],
+    "country": "FR"
+  },
+  {
+    "id": "national-id-045",
+    "category": "standard",
+    "text": "Codice fiscale: RSSMRA85T10H501C",
+    "expected": ["RSSMRA85T10H501C"],
+    "country": "IT",
+    "documentType": "CODICE_FISCALE"
+  },
+  {
+    "id": "national-id-046",
+    "category": "edge",
+    "text": "Italian tax code rssmra85t10h501c",
+    "expected": ["rssmra85t10h501c"],
+    "country": "IT",
+    "documentType": "CODICE_FISCALE"
+  },
+  {
+    "id": "national-id-047",
+    "category": "false_positive_trap",
+    "text": "Codice fiscale RSSMRA85T10H501D tiene control incorrecto.",
+    "expected": [],
+    "country": "IT"
+  },
+  {
+    "id": "national-id-048",
+    "category": "standard",
+    "text": "TFN: 123 456 782",
+    "expected": ["123 456 782"],
+    "country": "AU",
+    "documentType": "TFN"
+  },
+  {
+    "id": "national-id-049",
+    "category": "edge",
+    "text": "Tax File Number 123-456-782",
+    "expected": ["123-456-782"],
+    "country": "AU",
+    "documentType": "TFN"
+  },
+  {
+    "id": "national-id-050",
+    "category": "false_positive_trap",
+    "text": "TFN 123 456 789 tiene checksum incorrecto.",
+    "expected": [],
+    "country": "AU"
+  },
+  {
+    "id": "national-id-051",
+    "category": "standard",
+    "text": "My Number: 1234-5678-9018",
+    "expected": ["1234-5678-9018"],
+    "country": "JP",
+    "documentType": "MY_NUMBER"
+  },
+  {
+    "id": "national-id-052",
+    "category": "edge",
+    "text": "マイナンバー 1234 5678 9018",
+    "expected": ["1234 5678 9018"],
+    "country": "JP",
+    "documentType": "MY_NUMBER"
+  },
+  {
+    "id": "national-id-053",
+    "category": "false_positive_trap",
+    "text": "個人番号 1234-5678-9019 tiene checksum incorrecto.",
+    "expected": [],
+    "country": "JP"
+  },
+  {
+    "id": "national-id-054",
+    "category": "standard",
+    "text": "South African ID: 9001010008083",
+    "expected": ["9001010008083"],
+    "country": "ZA",
+    "documentType": "SA_ID"
+  },
+  {
+    "id": "national-id-055",
+    "category": "edge",
+    "text": "SA ID number 9001010008083",
+    "expected": ["9001010008083"],
+    "country": "ZA",
+    "documentType": "SA_ID"
+  },
+  {
+    "id": "national-id-056",
+    "category": "false_positive_trap",
+    "text": "South African ID 9001010008084 tiene Luhn incorrecto.",
+    "expected": [],
+    "country": "ZA"
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "id": "iban-001",
+    "category": "standard",
+    "text": "Transferir al IBAN GB82 WEST 1234 5698 7654 32 para completar el pago.",
+    "expected": ["GB82 WEST 1234 5698 7654 32"],
+    "country": "GB"
+  },
+  {
+    "id": "iban-002",
+    "category": "standard",
+    "text": "Cuenta alemana: DE89370400440532013000",
+    "expected": ["DE89370400440532013000"],
+    "country": "DE"
+  },
+  {
+    "id": "iban-003",
+    "category": "edge",
+    "text": "IBAN francés FR14 2004 1010 0505 0001 3M02 606.",
+    "expected": ["FR14 2004 1010 0505 0001 3M02 606"],
+    "country": "FR"
+  },
+  {
+    "id": "iban-004",
+    "category": "standard",
+    "text": "España ES9121000418450200051332",
+    "expected": ["ES9121000418450200051332"],
+    "country": "ES"
+  },
+  {
+    "id": "iban-005",
+    "category": "edge",
+    "text": "Países Bajos: NL91 ABNA 0417 1643 00",
+    "expected": ["NL91 ABNA 0417 1643 00"],
+    "country": "NL"
+  },
+  {
+    "id": "iban-006",
+    "category": "edge",
+    "text": "Bélgica BE68 5390 0754 7034 y Noruega NO93 8601 1117 947",
+    "expected": ["BE68 5390 0754 7034", "NO93 8601 1117 947"],
+    "countries": ["BE", "NO"]
+  },
+  {
+    "id": "iban-007",
+    "category": "edge",
+    "text": "Polonia PL61109010140000071219812874",
+    "expected": ["PL61109010140000071219812874"],
+    "country": "PL"
+  },
+  {
+    "id": "iban-008",
+    "category": "edge",
+    "text": "Suiza CH9300762011623852957",
+    "expected": ["CH9300762011623852957"],
+    "country": "CH"
+  },
+  {
+    "id": "iban-009",
+    "category": "false_positive_trap",
+    "text": "Checksum incorrecto: GB00 WEST 1234 5698 7654 32",
+    "expected": []
+  },
+  {
+    "id": "iban-010",
+    "category": "false_positive_trap",
+    "text": "La referencia DE89370400440532013001 tiene un dígito alterado.",
+    "expected": []
+  },
+  {
+    "id": "iban-011",
+    "category": "false_positive_trap",
+    "text": "El pedido GB82WEST123456 no tiene la longitud de un IBAN.",
+    "expected": []
+  },
+  {
+    "id": "iban-012",
+    "category": "false_positive_trap",
+    "text": "ZZ82WEST12345698765432 usa un código de país inexistente.",
+    "expected": []
+  },
+  {
+    "id": "iban-013",
+    "category": "negative",
+    "text": "El cliente solicitó los datos bancarios para mañana.",
+    "expected": []
+  },
+  {
+    "id": "iban-014",
+    "category": "standard",
+    "text": "Italia IT60X0542811101000000123456",
+    "expected": ["IT60X0542811101000000123456"],
+    "country": "IT"
+  },
+  {
+    "id": "iban-015",
+    "category": "standard",
+    "text": "Portugal PT50000201231234567890154",
+    "expected": ["PT50000201231234567890154"],
+    "country": "PT"
+  },
+  {
+    "id": "iban-016",
+    "category": "edge",
+    "text": "Austria AT61 1904 3002 3457 3201",
+    "expected": ["AT61 1904 3002 3457 3201"],
+    "country": "AT"
+  },
+  {
+    "id": "iban-017",
+    "category": "edge",
+    "text": "Dinamarca DK50 0040 0440 1162 43",
+    "expected": ["DK50 0040 0440 1162 43"],
+    "country": "DK"
+  },
+  {
+    "id": "iban-018",
+    "category": "edge",
+    "text": "Finlandia FI21 1234 5600 0007 85",
+    "expected": ["FI21 1234 5600 0007 85"],
+    "country": "FI"
+  },
+  {
+    "id": "iban-019",
+    "category": "edge",
+    "text": "Suecia SE45 5000 0000 0583 9825 7466",
+    "expected": ["SE45 5000 0000 0583 9825 7466"],
+    "country": "SE"
+  }
+]
