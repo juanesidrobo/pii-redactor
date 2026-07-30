@@ -189,4 +189,4 @@ Estos números describen el entorno y corpus actuales; no representan una
 garantía de cobertura absoluta ni de rendimiento en otro hardware.
 
 ## Deploy
-Esta desplegado en A.. una instancia ...
+Esta desplegado en A.. una instancia ... correccion y arreglo de deploy key ssh
