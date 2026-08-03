@@ -1,0 +1,62 @@
+[
+  {
+    "id": "reported-email-001",
+    "category": "production_regression",
+    "text": "Por favor envia la cotizacion a synthetic.user@example.com.",
+    "expected": ["synthetic.user@example.com"]
+  },
+  {
+    "id": "reported-email-002",
+    "category": "production_regression",
+    "text": "Hola, mi correo es client.test@example.com. ¿Me puedes enviar mas informacion?",
+    "expected": ["client.test@example.com"]
+  },
+  {
+    "id": "reported-email-003",
+    "category": "production_regression",
+    "text": "Escribe a buyer.one@example.com y copia a supervisor.test@example.org.",
+    "expected": ["buyer.one@example.com", "supervisor.test@example.org"]
+  },
+  {
+    "id": "reported-email-004",
+    "category": "production_regression",
+    "text": "Mi correo es repeat.user@example.com. Repito: repeat.user@example.com.",
+    "expected": ["repeat.user@example.com", "repeat.user@example.com"]
+  },
+  {
+    "id": "reported-email-005",
+    "category": "production_regression",
+    "text": "El contacto técnico es qa.engineer@support.example.com.",
+    "expected": ["qa.engineer@support.example.com"]
+  },
+  {
+    "id": "reported-email-006",
+    "category": "production_regression",
+    "text": "Puedes responder a first.last+orders@example.com.",
+    "expected": ["first.last+orders@example.com"]
+  },
+  {
+    "id": "reported-email-007",
+    "category": "production_regression",
+    "text": "Mi correo corporativo es TEST.USER@EXAMPLE.COM.",
+    "expected": ["TEST.USER@EXAMPLE.COM"]
+  },
+  {
+    "id": "reported-email-008",
+    "category": "production_regression",
+    "text": "Contacto: (synthetic.user@example.com), gracias.",
+    "expected": ["synthetic.user@example.com"]
+  },
+  {
+    "id": "reported-email-009",
+    "category": "production_regression",
+    "text": "Puedes mencionar al usuario @soporte, pero no tengo correo.",
+    "expected": []
+  },
+  {
+    "id": "reported-email-010",
+    "category": "production_regression",
+    "text": "Mi dato es usuario@dominio, todavía no es un correo completo.",
+    "expected": []
+  }
+]

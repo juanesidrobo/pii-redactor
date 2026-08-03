@@ -40,8 +40,10 @@ function spansAreValid(text, entities) {
 
 function expectedLocationsMatch(text, entities, expectedValues) {
   const remaining = [...entities];
+  const searchOffsets = new Map();
   return expectedValues.every((value) => {
-    const expectedStart = text.indexOf(value);
+    const expectedStart = text.indexOf(value, searchOffsets.get(value) || 0);
+    searchOffsets.set(value, expectedStart + value.length);
     const entityIndex = remaining.findIndex((entity) => (
       entity.value === value && entity.start === expectedStart && entity.end === expectedStart + value.length
     ));

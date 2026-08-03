@@ -4,7 +4,7 @@ Esta guía explica cómo validar todo lo construido en `pii-redactor` desde una
 máquina Windows, cómo ejecutar el ciclo completo con Redis, cómo instalar y
 configurar el nodo en n8n y cómo dejar una VM Ubuntu lista para producción.
 
-La versión cubierta es `n8n-nodes-pii-redactor@0.3.0`.
+La versión cubierta es `n8n-nodes-pii-redactor@0.3.2`.
 
 > `pii-redactor` es una capa de protección de mejor esfuerzo. Un resultado de
 > 100% sobre el corpus sintético del repositorio no garantiza una detección del
@@ -160,7 +160,7 @@ npm run test:fixtures
 Resultado esperado:
 
 ```text
-Resultado: 148/148 casos pasaron
+Resultado: 159/159 casos pasaron
 ```
 
 Los fixtures están en `test/fixtures/`:
@@ -194,8 +194,9 @@ El comando falla con código distinto de cero si algún detector baja de:
 - Precisión: 99%.
 - Recall: 95%.
 
-El 100% actual se refiere exclusivamente a los 148 textos sintéticos del
-repositorio. No publiques esa cifra como garantía sobre datos reales.
+El 100% actual se refiere exclusivamente a los 159 textos sintéticos y de
+regresión controlada del repositorio. No publiques esa cifra como garantía
+sobre datos reales.
 
 ### 4.4 Benchmark
 
@@ -241,7 +242,7 @@ npm pack --dry-run
 Resultados esperados:
 
 - Cero vulnerabilidades conocidas.
-- Tarball `n8n-nodes-pii-redactor-0.3.0.tgz` válido.
+- Tarball `n8n-nodes-pii-redactor-0.3.2.tgz` válido.
 
 `--dry-run` revisa el contenido publicable. Para crear realmente el paquete:
 
@@ -600,7 +601,7 @@ $n8nNodes = Join-Path $env:USERPROFILE ".n8n\nodes"
 New-Item -ItemType Directory -Force -Path $n8nNodes
 Set-Location $n8nNodes
 if (-not (Test-Path "package.json")) { npm init -y }
-npm install "C:\ruta\a\pii-redactor\files\n8n-nodes-pii-redactor-0.3.0.tgz"
+npm install "C:\ruta\a\pii-redactor\files\n8n-nodes-pii-redactor-0.3.2.tgz"
 ```
 
 Inicia o reinicia n8n. Para una prueba local rápida:
@@ -1422,7 +1423,7 @@ No conserves claves antiguas indefinidamente.
 ### Código y calidad
 
 - [ ] `npm test` pasa.
-- [ ] `npm run test:fixtures` muestra 148/148.
+- [ ] `npm run test:fixtures` muestra 159/159.
 - [ ] `npm run metrics` supera 99% precisión y 95% recall.
 - [ ] `npm run benchmark` pasa.
 - [ ] `npm audit --omit=dev` no reporta vulnerabilidades críticas o altas.

@@ -115,5 +115,12 @@
     "category": "false_positive_trap",
     "text": "US order number 1234567890 is not a valid phone.",
     "expected": []
+  },
+  {
+    "id": "phone-019",
+    "category": "production_regression",
+    "text": "Quiero consultar el pedido 3001234567.",
+    "expected": [],
+    "options": { "phoneCountry": "CO" }
   }
 ]

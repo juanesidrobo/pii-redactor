@@ -57,6 +57,20 @@ test('supports IDN email domains while excluding unsupported RFC forms', () => {
   assert.deepEqual(detectEmails('"john.doe"@example.com user@[192.0.2.1] josé@example.com'), []);
 });
 
+test('redacts sentence-final and repeated emails and restores every occurrence', () => {
+  const text = 'Mi correo es repeat.user@example.com. Repito: repeat.user@example.com.';
+  const result = redact(text);
+  assert.equal(result.maskedText, 'Mi correo es {{EMAIL_1}}. Repito: {{EMAIL_2}}.');
+  assert.deepEqual(result.entitiesFound, { EMAIL: 2 });
+  assert.equal(result.map['{{EMAIL_1}}'], 'repeat.user@example.com');
+  assert.equal(result.map['{{EMAIL_2}}'], 'repeat.user@example.com');
+  assert.equal(restore(result.maskedText, result.map), text);
+});
+
+test('does not extract a valid prefix from malformed dotted domains', () => {
+  assert.deepEqual(detectEmails('a@example.com.extra-invalid b@example.com.. c@example.com.invalidtld'), []);
+});
+
 test('does not detect invalid long numbers or trivial Luhn sequences', () => {
   assert.deepEqual(detectAll('Pedido 1234567890123456, 0000000000000 y 4111 1111 1111 1111 9999'), []);
   assert.equal(luhnCheck('0000000000000'), false);

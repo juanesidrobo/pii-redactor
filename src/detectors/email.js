@@ -3,7 +3,7 @@
 const { domainToASCII } = require('node:url');
 const { parse } = require('tldts');
 
-const EMAIL_CANDIDATE_REGEX = /(?<![\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~.-])([A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*)@([\p{L}\p{M}\p{N}\u00B7\u0375\u05F3\u05F4\u30FB\u200C\u200D-]+(?:[.\u3002\uFF0E\uFF61][\p{L}\p{M}\p{N}\u00B7\u0375\u05F3\u05F4\u30FB\u200C\u200D-]+)+)(?![\p{L}\p{M}\p{N}_-]|[.\u3002\uFF0E\uFF61])/giu;
+const EMAIL_CANDIDATE_REGEX = /(?<![\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~.-])([A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*)@([\p{L}\p{M}\p{N}\u00B7\u0375\u05F3\u05F4\u30FB\u200C\u200D-]+(?:[.\u3002\uFF0E\uFF61][\p{L}\p{M}\p{N}\u00B7\u0375\u05F3\u05F4\u30FB\u200C\u200D-]+)+)(?![\p{L}\p{M}\p{N}_-]|[.\u3002\uFF0E\uFF61](?=[\p{L}\p{M}\p{N}_.\u3002\uFF0E\uFF61-]))/giu;
 
 function validateEmailParts(localPart, unicodeDomain) {
   if (localPart.length > 64) return null;

@@ -61,7 +61,7 @@ npm run demo
 
 Los tests incluyen el motor, falsos positivos cruzados, restauración, colisiones
 de placeholders, API, autenticación, idempotencia y consumo único del mapa.
-Las métricas evalúan todos los detectores contra 148 textos, muestran desglose
+Las métricas evalúan todos los detectores contra 159 textos, muestran desglose
 por país y fallan si la precisión baja de 99% o el recall baja de 95%.
 
 ## API
@@ -177,7 +177,7 @@ texto ya contiene uno, el contador avanza para evitar colisiones.
 
 ## Calidad de fase 1
 
-- 148/148 fixtures pasan en el corpus sintético actual.
+- 159/159 fixtures pasan en el corpus sintético y de regresión actual.
 - Cada detector se evalúa contra todos los textos para encontrar falsos
   positivos cruzados.
 - Los spans se comprueban contra la posición exacta del valor esperado.

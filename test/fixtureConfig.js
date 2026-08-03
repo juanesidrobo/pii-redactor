@@ -2,6 +2,7 @@
 
 const FIXTURES = [
   { file: 'emails.json', type: 'EMAIL' },
+  { file: 'reportedEmails.json', type: 'EMAIL' },
   { file: 'phones.json', type: 'PHONE' },
   { file: 'creditCards.json', type: 'CREDIT_CARD' },
   { file: 'ips.json', type: 'IP_ADDRESS' },

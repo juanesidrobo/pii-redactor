@@ -33,8 +33,9 @@ const cases = FIXTURES.flatMap(({ file, type }) => (
 console.log('Reporte de precisión / recall - capa de patrones');
 console.log('='.repeat(60));
 let thresholdFailures = 0;
+const entityTypes = [...new Set(FIXTURES.map(({ type }) => type))];
 
-for (const { type } of FIXTURES) {
+for (const type of entityTypes) {
   let tp = 0;
   let fp = 0;
   let fn = 0;
