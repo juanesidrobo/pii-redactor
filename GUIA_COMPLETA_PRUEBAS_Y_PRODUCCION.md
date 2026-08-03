@@ -1174,11 +1174,22 @@ No debe existir listener público en `6379` ni `3000`.
 Edita `/etc/caddy/Caddyfile`:
 
 ```caddyfile
+{
+    log default {
+        format filter {
+            wrap json
+            fields {
+                request>headers delete
+            }
+        }
+    }
+}
+
 pii-api.example.com {
     encode zstd gzip
 
     request_body {
-        max_size 256KB
+        max_size 1MB
     }
 
     reverse_proxy 127.0.0.1:3000
