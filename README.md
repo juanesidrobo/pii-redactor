@@ -48,7 +48,7 @@ Nombres, direcciones postales y organizaciones requieren una futura capa NER.
 
 ## Desarrollo
 
-Requiere Node.js 20 o posterior.
+Requiere Node.js 22 LTS o posterior.
 
 ```bash
 npm install
@@ -69,7 +69,7 @@ por país y fallan si la precisión baja de 99% o el recall baja de 95%.
 Copia `.env.example` a tu gestor de variables de entorno y configura al menos:
 
 ```text
-API_KEY=un-secreto-largo-y-aleatorio
+API_KEYS_JSON={"cliente-a":"una-clave-aleatoria-de-al-menos-32-caracteres"}
 REDIS_URL=redis://localhost:6379
 ```
 
@@ -128,9 +128,10 @@ Content-Type: application/json
 }
 ```
 
-El mapa se recupera con `GETDEL`: una restauración correcta lo elimina de
-Redis inmediatamente. Si expiró o ya fue consumido, la API responde `404`.
-Los placeholders modificados por el LLM se dejan intactos.
+El mapa se valida y se consume con `GETDEL`: una restauración correcta lo
+elimina de Redis inmediatamente. Si expiró o ya fue consumido, la API responde
+`404`. Los placeholders modificados por el LLM se dejan intactos y los
+placeholders restaurables duplicados se rechazan antes de consumir el mapa.
 
 ## Privacidad
 
@@ -138,8 +139,10 @@ Los placeholders modificados por el LLM se dejan intactos.
 - Redis almacena únicamente el mapa temporal requerido para restaurar.
 - No se registran textos, mapas ni valores reales de PII.
 - `Restore` consume el mapa una sola vez.
-- El límite del cuerpo HTTP es 1 MB.
-- La API usa API key, comparación constante y rate limiting.
+- El límite predeterminado del cuerpo HTTP es 256 KB.
+- La API usa claves separadas y rate limiting por cliente.
+- Los mapas y claves idempotentes están aislados por cliente.
+- `/health` comprueba Redis y `/live` comprueba el proceso API.
 
 No se debe usar `MemoryStore` en producción. Existe únicamente para pruebas.
 
@@ -154,7 +157,7 @@ La operación `Redact` permite configurar `Default Phone Country`; su valor
 predeterminado es `US`.
 
 Configura la credencial `PII Redactor API` con la URL del servicio y su API
-key. Un workflow típico es:
+key. El nodo exige HTTPS salvo para localhost. Un workflow típico es:
 
 ```text
 Webhook -> PII Redactor (Redact) -> OpenAI/Anthropic -> PII Redactor (Restore)
@@ -188,5 +191,14 @@ texto ya contiene uno, el contador avanza para evitar colisiones.
 Estos números describen el entorno y corpus actuales; no representan una
 garantía de cobertura absoluta ni de rendimiento en otro hardware.
 
-## Deploy
-Esta desplegado en A.. una instancia ... correccion y arreglo de deploy key ssh
+## Documentación
+
+- [Quickstart n8n](QUICKSTART.md)
+- [Errores de la API](ERRORS.md)
+- [Limitaciones](LIMITATIONS.md)
+- [Runbook de producción](RUNBOOK_PRODUCCION.md)
+- [Changelog](CHANGELOG.md)
+- [Reporte de seguridad](SECURITY.md)
+
+Para producción usa `compose.yaml` junto con `compose.prod.yaml`, configura
+Caddy a partir de `deploy/Caddyfile.example` y completa el checklist de la guía.

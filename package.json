@@ -1,10 +1,22 @@
 {
   "name": "n8n-nodes-pii-redactor",
-  "version": "0.3.2",
+  "version": "0.4.0-beta.1",
   "description": "Detecta, enmascara y restaura PII antes y después de una llamada a un LLM.",
-  "main": "src/redact.js",
+  "main": "nodes/PiiRedactor/PiiRedactor.node.js",
+  "files": [
+    "nodes/",
+    "credentials/",
+    "README.md",
+    "QUICKSTART.md",
+    "ERRORS.md",
+    "LIMITATIONS.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "test": "node --test test/core.test.js test/api.test.js test/bank-sections.test.js",
+    "test": "node --test test/core.test.js test/api.test.js test/security.test.js test/bank-sections.test.js",
+    "test:redis": "node --test test/redis.integration.test.js",
     "test:fixtures": "node test/run-tests.js",
     "metrics": "node test/metrics.js",
     "benchmark": "node test/benchmark.js",
@@ -12,7 +24,7 @@
     "start": "node src/api/server.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "keywords": [
     "n8n-community-node-package",
@@ -29,7 +41,7 @@
       "nodes/PiiRedactor/PiiRedactor.node.js"
     ]
   },
-  "dependencies": {
+  "devDependencies": {
     "express": "^5.1.0",
     "express-rate-limit": "^8.0.1",
     "helmet": "^8.1.0",

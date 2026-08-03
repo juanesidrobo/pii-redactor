@@ -8,6 +8,7 @@ const { detectNationalIds } = require('./detectors/nationalId');
 const { detectPhones } = require('./detectors/phone');
 
 const DEFAULT_MAX_TEXT_LENGTH = 1_000_000;
+const RESTORABLE_PLACEHOLDER_PATTERN = /\{\{(?:EMAIL|PHONE|CREDIT_CARD|IP_ADDRESS|IBAN|NATIONAL_ID)_\d+\}\}/g;
 const TYPE_PRIORITY = {
   CREDIT_CARD: 100,
   EMAIL: 100,
@@ -93,9 +94,27 @@ function restore(text, map, options = {}) {
     throw new TypeError('map must be an object');
   }
 
-  return text.replace(/\{\{(?:EMAIL|PHONE|CREDIT_CARD|IP_ADDRESS|IBAN|NATIONAL_ID)_\d+\}\}/g, (placeholder) => (
+  return text.replace(RESTORABLE_PLACEHOLDER_PATTERN, (placeholder) => (
     Object.hasOwn(map, placeholder) ? map[placeholder] : placeholder
   ));
+}
+
+function validateRestoreText(text, map, options = {}) {
+  assertText(text, options.maxTextLength);
+  if (!map || typeof map !== 'object' || Array.isArray(map)) {
+    throw new TypeError('map must be an object');
+  }
+
+  const counts = Object.create(null);
+  for (const placeholder of text.match(RESTORABLE_PLACEHOLDER_PATTERN) || []) {
+    if (!Object.hasOwn(map, placeholder)) continue;
+    counts[placeholder] = (counts[placeholder] || 0) + 1;
+    if (counts[placeholder] > 1) {
+      const error = new RangeError('a restorable placeholder appears more than once');
+      error.code = 'duplicate_placeholder';
+      throw error;
+    }
+  }
 }
 
 module.exports = {
@@ -104,4 +123,5 @@ module.exports = {
   redact,
   resolveOverlaps,
   restore,
+  validateRestoreText,
 };

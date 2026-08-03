@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.4-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:redis
+      - run: npm run test:fixtures
+      - run: npm run metrics
+      - run: npm run benchmark
+      - run: npm audit --audit-level=high
+      - name: Generate SBOM
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+      - run: npm pack --dry-run
+      - run: docker build --tag pii-redactor:${{ github.sha }} .
+      - name: Smoke test hardened Compose
+        env:
+          API_KEY: ci-only-key-with-at-least-32-characters
+        run: |
+          docker compose up --detach --wait
+          curl --fail http://127.0.0.1:3000/health
+          node -e "const h={'content-type':'application/json','x-api-key':process.env.API_KEY}; fetch('http://127.0.0.1:3000/v1/redact',{method:'POST',headers:h,body:JSON.stringify({text:'Synthetic ci@example.com'})}).then(async r=>{if(!r.ok)throw new Error('Redact failed');const x=await r.json();return fetch('http://127.0.0.1:3000/v1/restore',{method:'POST',headers:h,body:JSON.stringify({requestId:x.requestId,text:x.maskedText})})}).then(async r=>{if(!r.ok)throw new Error('Restore failed');const x=await r.json();if(x.restoredText!=='Synthetic ci@example.com')throw new Error('Restore mismatch')})"
+      - name: Stop Compose
+        if: always()
+        run: docker compose down
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+      - run: docker build --tag pii-redactor:security-scan .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: pii-redactor:security-scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1

@@ -1,5 +1,22 @@
 'use strict';
 
+function normalizeBaseUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value));
+  } catch {
+    throw new Error('PII Redactor Base URL is invalid');
+  }
+
+  const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && localHosts.has(url.hostname))) {
+    throw new Error('PII Redactor requires HTTPS except on localhost');
+  }
+  if (url.username || url.password) throw new Error('PII Redactor Base URL must not contain credentials');
+  if (url.search || url.hash) throw new Error('PII Redactor Base URL must not contain a query or fragment');
+  return url.toString().replace(/\/$/, '');
+}
+
 class PiiRedactor {
   constructor() {
     this.description = {
@@ -87,7 +104,7 @@ class PiiRedactor {
     const credentials = await this.getCredentials('piiRedactorApi');
     const output = [];
 
-    const baseUrl = String(credentials.baseUrl).replace(/\/$/, '');
+    const baseUrl = normalizeBaseUrl(credentials.baseUrl);
 
     for (let index = 0; index < items.length; index++) {
       let operation;
@@ -133,9 +150,10 @@ class PiiRedactor {
               method: 'POST',
               url: `${baseUrl}/v1/${operation}`,
               headers,
-              body,
-              json: true,
-            },
+               body,
+               json: true,
+               disableFollowRedirect: true,
+             },
           );
 
         if (operation === 'redact') {
@@ -169,13 +187,15 @@ class PiiRedactor {
           throw error;
         }
 
+        const statusCode = Number(error?.statusCode || error?.httpCode);
+        const errorOutput = {
+          error: 'PII Redactor request failed',
+          operation: operation || 'unknown',
+        };
+        if (Number.isInteger(statusCode)) errorOutput.statusCode = statusCode;
+
         output.push({
-          json: {
-            error: error instanceof Error
-              ? error.message
-              : 'Unknown PII Redactor error',
-            operation: operation || 'unknown',
-          },
+          json: errorOutput,
           pairedItem: {
             item: index,
           },
@@ -187,4 +207,4 @@ class PiiRedactor {
   }
 }
 
-module.exports = { PiiRedactor };
+module.exports = { PiiRedactor, normalizeBaseUrl };

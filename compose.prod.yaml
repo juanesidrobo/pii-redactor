@@ -1,0 +1,14 @@
+services:
+  api:
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  redis:
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

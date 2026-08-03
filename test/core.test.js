@@ -26,7 +26,7 @@ const {
   isValidNino,
   isValidSouthAfricanId,
 } = require('../src/detectors/nationalIdAdditional');
-const { detectAll, redact, restore } = require('../src/redact');
+const { detectAll, redact, restore, validateRestoreText } = require('../src/redact');
 const { RedisStore } = require('../src/store/redisStore');
 
 test('detects and normalizes all structured PII types', () => {
@@ -162,6 +162,11 @@ test('restores exact placeholders and leaves altered ones unchanged', () => {
   const result = redact('Correo ana@example.com');
   assert.equal(restore(result.maskedText, result.map), 'Correo ana@example.com');
   assert.equal(restore('Correo {{EMAIL-1}}', result.map), 'Correo {{EMAIL-1}}');
+  assert.throws(
+    () => validateRestoreText('{{EMAIL_1}} y {{EMAIL_1}}', result.map),
+    (error) => error.code === 'duplicate_placeholder',
+  );
+  assert.doesNotThrow(() => validateRestoreText('Respuesta sin correo', result.map));
 });
 
 test('rejects invalid and oversized input', () => {
@@ -181,20 +186,31 @@ test('Redis store applies TTL and consumes mappings atomically', async () => {
   const calls = [];
   const client = {
     set: async (...args) => calls.push(['set', ...args]),
-    getDel: async (...args) => {
-      calls.push(['getDel', ...args]);
-      return '{"{{EMAIL_1}}":"ana@example.com"}';
+    get: async (...args) => {
+      calls.push(['get', ...args]);
+      return '{"map":{"{{EMAIL_1}}":"ana@example.com"}}';
+    },
+    eval: async (...args) => {
+      calls.push(['eval', ...args]);
+      return '{"map":{"{{EMAIL_1}}":"ana@example.com"}}';
     },
   };
   const store = new RedisStore(client);
-  await store.saveMapping('request-1', { '{{EMAIL_1}}': 'ana@example.com' }, 900);
-  const map = await store.consumeMapping('request-1');
+  await store.saveMapping('tenant-a', 'request-1', { '{{EMAIL_1}}': 'ana@example.com' }, 900);
+  const pendingMap = await store.getMapping('tenant-a', 'request-1');
+  const map = await store.consumeMapping('tenant-a', 'request-1');
   assert.deepEqual(calls[0], [
     'set',
-    'pii-redactor:map:request-1',
-    '{"{{EMAIL_1}}":"ana@example.com"}',
+    'pii-redactor:tenant:tenant-a:map:request-1',
+    '{"map":{"{{EMAIL_1}}":"ana@example.com"}}',
     { EX: 900, NX: true },
   ]);
-  assert.deepEqual(calls[1], ['getDel', 'pii-redactor:map:request-1']);
+  assert.deepEqual(calls[1], ['get', 'pii-redactor:tenant:tenant-a:map:request-1']);
+  assert.equal(calls[2][0], 'eval');
+  assert.deepEqual(calls[2][2], {
+    keys: ['pii-redactor:tenant:tenant-a:map:request-1'],
+    arguments: ['pii-redactor:tenant:tenant-a:idempotency:'],
+  });
+  assert.deepEqual(pendingMap, { '{{EMAIL_1}}': 'ana@example.com' });
   assert.deepEqual(map, { '{{EMAIL_1}}': 'ana@example.com' });
 });

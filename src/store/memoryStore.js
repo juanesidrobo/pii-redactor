@@ -14,24 +14,97 @@ class MemoryStore {
     collection.set(key, { value, timer });
   }
 
-  async saveMapping(requestId, map, ttlSeconds) {
-    this.setWithExpiry(this.mappings, requestId, map, ttlSeconds);
+  mappingKey(tenantId, requestId) {
+    return `${tenantId}:${requestId}`;
   }
 
-  async consumeMapping(requestId) {
-    const entry = this.mappings.get(requestId);
+  idempotencyKey(tenantId, key) {
+    return `${tenantId}:${key}`;
+  }
+
+  async saveMapping(tenantId, requestId, map, ttlSeconds, idempotencyKey = null) {
+    this.setWithExpiry(
+      this.mappings,
+      this.mappingKey(tenantId, requestId),
+      { map, idempotencyKey },
+      ttlSeconds,
+    );
+  }
+
+  async getMapping(tenantId, requestId) {
+    return this.mappings.get(this.mappingKey(tenantId, requestId))?.value.map || null;
+  }
+
+  async consumeMapping(tenantId, requestId) {
+    const key = this.mappingKey(tenantId, requestId);
+    const entry = this.mappings.get(key);
     if (!entry) return null;
     clearTimeout(entry.timer);
-    this.mappings.delete(requestId);
-    return entry.value;
+    this.mappings.delete(key);
+    if (entry.value.idempotencyKey) {
+      const idempotencyStorageKey = this.idempotencyKey(tenantId, entry.value.idempotencyKey);
+      const idempotencyEntry = this.idempotency.get(idempotencyStorageKey);
+      if (idempotencyEntry) clearTimeout(idempotencyEntry.timer);
+      this.idempotency.delete(idempotencyStorageKey);
+    }
+    return entry.value.map;
   }
 
-  async getIdempotency(key) {
-    return this.idempotency.get(key)?.value || null;
+  async deleteMapping(tenantId, requestId) {
+    const key = this.mappingKey(tenantId, requestId);
+    const entry = this.mappings.get(key);
+    if (entry) clearTimeout(entry.timer);
+    this.mappings.delete(key);
   }
 
-  async saveIdempotency(key, value, ttlSeconds) {
-    if (!this.idempotency.has(key)) this.setWithExpiry(this.idempotency, key, value, ttlSeconds);
+  async reserveIdempotency(tenantId, key, bodyHash, ttlSeconds) {
+    const storageKey = this.idempotencyKey(tenantId, key);
+    const existing = this.idempotency.get(storageKey)?.value;
+    if (existing) return existing;
+
+    const reservation = { status: 'processing', bodyHash };
+    this.setWithExpiry(this.idempotency, storageKey, reservation, ttlSeconds);
+    return null;
+  }
+
+  async saveMappingAndCompleteIdempotency(
+    tenantId,
+    requestId,
+    map,
+    ttlSeconds,
+    idempotencyKey,
+    bodyHash,
+    response,
+  ) {
+    const storageKey = this.idempotencyKey(tenantId, idempotencyKey);
+    const existing = this.idempotency.get(storageKey)?.value;
+    if (!existing || existing.status !== 'processing' || existing.bodyHash !== bodyHash) return false;
+
+    this.setWithExpiry(
+      this.mappings,
+      this.mappingKey(tenantId, requestId),
+      { map, idempotencyKey },
+      ttlSeconds,
+    );
+    this.setWithExpiry(
+      this.idempotency,
+      storageKey,
+      { status: 'complete', bodyHash, response },
+      ttlSeconds,
+    );
+    return true;
+  }
+
+  async releaseIdempotency(tenantId, key, bodyHash) {
+    const storageKey = this.idempotencyKey(tenantId, key);
+    const entry = this.idempotency.get(storageKey);
+    if (!entry || entry.value.status !== 'processing' || entry.value.bodyHash !== bodyHash) return;
+    clearTimeout(entry.timer);
+    this.idempotency.delete(storageKey);
+  }
+
+  async isReady() {
+    return true;
   }
 }
 

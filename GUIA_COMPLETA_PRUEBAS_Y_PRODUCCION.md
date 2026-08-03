@@ -4,7 +4,7 @@ Esta guía explica cómo validar todo lo construido en `pii-redactor` desde una
 máquina Windows, cómo ejecutar el ciclo completo con Redis, cómo instalar y
 configurar el nodo en n8n y cómo dejar una VM Ubuntu lista para producción.
 
-La versión cubierta es `n8n-nodes-pii-redactor@0.3.2`.
+La versión cubierta es `n8n-nodes-pii-redactor@0.4.0-beta.1`.
 
 > `pii-redactor` es una capa de protección de mejor esfuerzo. Un resultado de
 > 100% sobre el corpus sintético del repositorio no garantiza una detección del
@@ -74,7 +74,7 @@ Instala:
 
 - Windows 10 u 11 de 64 bits.
 - PowerShell 5.1 o PowerShell 7.
-- Node.js 20 LTS o posterior.
+- Node.js 22 LTS o posterior.
 - npm 10 o posterior.
 - Docker Desktop con contenedores Linux.
 - Git, recomendado aunque la carpeta actual puede ejecutarse sin Git.
@@ -235,14 +235,14 @@ imprimir el mapa ni los valores originales.
 ### 4.6 Auditoría y empaquetado
 
 ```powershell
-npm audit --omit=dev
+npm audit --audit-level=high
 npm pack --dry-run
 ```
 
 Resultados esperados:
 
 - Cero vulnerabilidades conocidas.
-- Tarball `n8n-nodes-pii-redactor-0.3.2.tgz` válido.
+- Tarball `n8n-nodes-pii-redactor-0.4.0-beta.1.tgz` válido.
 
 `--dry-run` revisa el contenido publicable. Para crear realmente el paquete:
 
@@ -270,7 +270,7 @@ Copy-Item ".env.example" ".env"
 Edita `.env`:
 
 ```dotenv
-API_KEY=REEMPLAZAR_CON_LA_CLAVE_GENERADA
+API_KEYS_JSON={"cliente-local":"REEMPLAZAR_CON_LA_CLAVE_GENERADA"}
 REDIS_URL=redis://localhost:6379
 PII_TTL_SECONDS=900
 DEFAULT_PHONE_COUNTRY=US
@@ -499,8 +499,8 @@ valor derivado del texto ni una PII.
 Después de Redact y antes de Restore:
 
 ```powershell
-docker compose exec redis redis-cli TTL "pii-redactor:map:$($redact.requestId)"
-docker compose exec redis redis-cli EXISTS "pii-redactor:map:$($redact.requestId)"
+docker compose exec redis redis-cli TTL "pii-redactor:tenant:cliente-local:map:$($redact.requestId)"
+docker compose exec redis redis-cli EXISTS "pii-redactor:tenant:cliente-local:map:$($redact.requestId)"
 ```
 
 Esperado:
@@ -511,7 +511,7 @@ Esperado:
 Después de Restore:
 
 ```powershell
-docker compose exec redis redis-cli EXISTS "pii-redactor:map:$($redact.requestId)"
+docker compose exec redis redis-cli EXISTS "pii-redactor:tenant:cliente-local:map:$($redact.requestId)"
 ```
 
 Esperado: `0`.
@@ -528,14 +528,16 @@ Restaura el TTL a 900 al terminar.
 
 ### 6.10 Límite de tamaño
 
-La API limita el JSON HTTP a 1 MB y el motor limita el texto a 1.000.000 de
-caracteres. Envía un payload mayor en un entorno local y comprueba HTTP `400`.
-No hagas esta prueba repetidamente contra producción.
+La API limita de forma predeterminada el JSON HTTP a 256 KB y el texto a
+250.000 caracteres. El motor local admite hasta 1.000.000 de caracteres. Envía
+un payload mayor en local y comprueba HTTP `413`. No repitas esta prueba contra
+producción.
 
 ### 6.11 Rate limiting
 
-El valor predeterminado es 120 solicitudes por minuto y proceso. En local,
-envía más de 120 solicitudes sintéticas y comprueba HTTP `429`.
+El valor predeterminado es 120 solicitudes por minuto, cliente y proceso. En
+local, envía más de 120 solicitudes sintéticas con la misma clave y comprueba
+HTTP `429`. Verifica también que otra clave de cliente siga funcionando.
 
 El rate limiter actual vive en memoria. En una instalación con varias réplicas
 se debe sustituir por un store distribuido antes de asumir un límite global.
@@ -601,7 +603,7 @@ $n8nNodes = Join-Path $env:USERPROFILE ".n8n\nodes"
 New-Item -ItemType Directory -Force -Path $n8nNodes
 Set-Location $n8nNodes
 if (-not (Test-Path "package.json")) { npm init -y }
-npm install "C:\ruta\a\pii-redactor\files\n8n-nodes-pii-redactor-0.3.2.tgz"
+npm install "C:\ruta\a\pii-redactor\files\n8n-nodes-pii-redactor-0.4.0-beta.1.tgz"
 ```
 
 Inicia o reinicia n8n. Para una prueba local rápida:
@@ -1104,7 +1106,7 @@ openssl rand -hex 32
 Crea `/opt/pii-redactor/app/.env`:
 
 ```dotenv
-API_KEY=CLAVE_ALEATORIA_DE_64_CARACTERES_HEX
+API_KEYS_JSON={"cliente-a":"CLAVE_ALEATORIA_DE_64_CARACTERES_HEX"}
 REDIS_URL=redis://redis:6379
 PII_TTL_SECONDS=900
 DEFAULT_PHONE_COUNTRY=US
@@ -1122,7 +1124,7 @@ No reutilices la clave de desarrollo. No la incluyas en imágenes Docker.
 
 ### 9.9 Override de Compose para producción
 
-Crea `/opt/pii-redactor/app/compose.prod.yaml`:
+El repositorio ya incluye `compose.prod.yaml`. Revisa en la VM que contenga:
 
 ```yaml
 services:
@@ -1176,7 +1178,7 @@ pii-api.example.com {
     encode zstd gzip
 
     request_body {
-        max_size 1MB
+        max_size 256KB
     }
 
     reverse_proxy 127.0.0.1:3000
@@ -1409,14 +1411,10 @@ preservar mapas que todavía no expiraron.
 
 ### 13.3 Rotar API key
 
-La implementación actual admite una API key activa. Para rotarla sin ventana de
-caída necesitas coordinar:
-
-1. Actualizar credencial de n8n y API en una ventana controlada, o
-2. Ampliar la API en el futuro para aceptar clave actual y siguiente durante la
-   transición.
-
-No conserves claves antiguas indefinidamente.
+Cada cliente admite una clave activa o dos claves durante una rotación. Añade
+temporalmente `["CLAVE_ACTUAL","CLAVE_SIGUIENTE"]` en `API_KEYS_JSON`, recrea
+la API, actualiza n8n, verifica la nueva clave y elimina la anterior. No
+conserves claves antiguas indefinidamente.
 
 ## 14. Checklist de salida a producción
 
@@ -1426,7 +1424,7 @@ No conserves claves antiguas indefinidamente.
 - [ ] `npm run test:fixtures` muestra 159/159.
 - [ ] `npm run metrics` supera 99% precisión y 95% recall.
 - [ ] `npm run benchmark` pasa.
-- [ ] `npm audit --omit=dev` no reporta vulnerabilidades críticas o altas.
+- [ ] `npm audit --audit-level=high` no reporta vulnerabilidades críticas o altas.
 - [ ] `npm pack --dry-run` contiene únicamente archivos esperados.
 
 ### Infraestructura
