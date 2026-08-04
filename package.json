@@ -1,17 +1,13 @@
 {
   "name": "n8n-nodes-pii-redactor",
   "version": "0.4.0-beta.1",
-  "description": "Detecta, enmascara y restaura PII antes y después de una llamada a un LLM.",
+  "description": "Mask structured PII before sending text from n8n to an LLM and restore it afterwards.",
   "main": "nodes/PiiRedactor/PiiRedactor.node.js",
   "files": [
     "nodes/",
     "credentials/",
     "README.md",
-    "QUICKSTART.md",
-    "ERRORS.md",
-    "LIMITATIONS.md",
-    "SECURITY.md",
-    "CHANGELOG.md",
+    "USER_GUIDE.md",
     "LICENSE"
   ],
   "scripts": {
@@ -21,7 +17,8 @@
     "metrics": "node test/metrics.js",
     "benchmark": "node test/benchmark.js",
     "demo": "node demo.js",
-    "start": "node src/api/server.js"
+    "start": "node src/api/server.js",
+    "publish:beta": "npm publish --tag beta"
   },
   "engines": {
     "node": ">=22"
@@ -30,7 +27,11 @@
     "n8n-community-node-package",
     "n8n",
     "pii",
-    "privacy"
+    "privacy",
+    "redaction",
+    "data-protection",
+    "llm",
+    "automation"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
@@ -49,6 +50,18 @@
     "libphonenumber-js": "^1.12.10",
     "redis": "^5.5.6",
     "tldts": "^7.4.8"
+  },
+  "author": {
+    "name": "Juanes Idrobo"
+  },
+  "homepage": "https://pii-redactor.site",
+  "bugs": {
+    "email": "idrobo.developer@gmail.com"
+  },
+
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "license": "MIT"
 }

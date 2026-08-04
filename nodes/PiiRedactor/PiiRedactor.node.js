@@ -22,7 +22,7 @@ class PiiRedactor {
     this.description = {
       displayName: 'PII Redactor',
       name: 'piiRedactor',
-      icon: 'fa:user-shield',
+      icon: 'file:pii-redactor-logo.svg',
       group: ['transform'],
       version: 1,
       subtitle: '={{$parameter.operation}}',
@@ -150,10 +150,10 @@ class PiiRedactor {
               method: 'POST',
               url: `${baseUrl}/v1/${operation}`,
               headers,
-               body,
-               json: true,
-               disableFollowRedirect: true,
-             },
+              body,
+              json: true,
+              disableFollowRedirect: true,
+            },
           );
 
         if (operation === 'redact') {

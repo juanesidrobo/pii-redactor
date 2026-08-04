@@ -1,204 +1,102 @@
-# pii-redactor
+# n8n-nodes-pii-redactor
 
-Detecta y enmascara PII antes de enviar texto a un LLM y restaura los valores
-después de recibir la respuesta. Es una capa de protección de mejor esfuerzo,
-no una garantía de detección absoluta.
+An n8n community node that masks supported structured personally identifiable
+information (PII) before text is sent to an LLM, then restores the original
+values in the LLM response.
 
-## PII soportada
+> This package is a best-effort privacy layer, not a guarantee that every form
+> of PII will be detected.
 
-- Correos con local-part ASCII, dominios IDN/punycode y sufijos ICANN mediante
-  `tldts`. SMTPUTF8, quoted local-parts y dominios IP literales están fuera del MVP.
-- Teléfonos internacionales válidos mediante `libphonenumber-js`, incluyendo
-  extensiones. Estados Unidos es el país predeterminado para formatos locales.
-- Tarjetas de 13-19 dígitos mediante checksum de Luhn.
-- Todas las direcciones IPv4 e IPv6 válidas, incluidos rangos privados y
-  especiales. CIDR se enmascara con la IP; los puertos se conservan.
-- Solo IBAN, con longitud nacional, estructura y checksum mediante `ibantools`.
-- Documentos nacionales con contexto explícito para 18 países.
+## API access is required
 
-La cobertura de documentos es explícita por país: no se intenta clasificar
-cualquier número como una identificación “global”. Un checksum correcto solo
-indica que el formato es plausible; no confirma que el documento exista,
-esté vigente o pertenezca a una persona.
+This npm package contains the n8n node and its credential definition. It does
+not contain or run the PII Redactor API.
 
-Nombres, direcciones postales y organizaciones requieren una futura capa NER.
+To use the node, your PII Redactor service provider must give you:
 
-### Documentos por país
+- An HTTPS Base URL.
+- An API key assigned to your n8n instance or organization.
 
-| País | Documento |
-| --- | --- |
-| Argentina | DNI |
-| Australia | TFN |
-| Brasil | CPF |
-| Canadá | SIN/NAS |
-| Chile | RUN |
-| China | Resident Identity Number |
-| Colombia | Cédula de ciudadanía |
-| España | DNI/NIE |
-| Estados Unidos | SSN |
-| Francia | NIR |
-| Alemania | Steuer-ID |
-| India | Aadhaar |
-| Italia | Codice Fiscale |
-| Japón | My Number |
-| México | CURP |
-| Polonia | PESEL |
-| Reino Unido | NINO |
-| Sudáfrica | South African ID |
+The node will not work without valid API access. Do not create, share, or place
+the API key directly in a workflow. Store it only in an n8n credential.
 
-## Desarrollo
+## Supported PII
 
-Requiere Node.js 22 LTS o posterior.
+- Email addresses, including IDN and punycode domains.
+- International and local phone numbers, including extensions.
+- Credit card numbers that pass the Luhn checksum.
+- IPv4 and IPv6 addresses, including CIDR notation.
+- IBAN account numbers.
+- Contextual national identifiers for 18 countries.
+
+Names, postal addresses, and organizations are not currently detected.
+
+## Installation
+
+From a self-hosted n8n instance:
+
+1. Open **Settings > Community Nodes**.
+2. Select **Install**.
+3. Enter `n8n-nodes-pii-redactor@beta` while the package is in beta.
+4. Accept the community node warning and complete the installation.
+5. Restart n8n if the node does not appear immediately.
+
+For a manual installation:
 
 ```bash
-npm install
-npm test
-npm run test:fixtures
-npm run metrics
-npm run benchmark
-npm run demo
+npm install n8n-nodes-pii-redactor@beta
 ```
 
-Los tests incluyen el motor, falsos positivos cruzados, restauración, colisiones
-de placeholders, API, autenticación, idempotencia y consumo único del mapa.
-Las métricas evalúan todos los detectores contra 159 textos, muestran desglose
-por país y fallan si la precisión baja de 99% o el recall baja de 95%.
+Restart n8n after a manual installation.
 
-## API
-
-Copia `.env.example` a tu gestor de variables de entorno y configura al menos:
+## Basic workflow
 
 ```text
-API_KEYS_JSON={"cliente-a":"una-clave-aleatoria-de-al-menos-32-caracteres"}
-REDIS_URL=redis://localhost:6379
+Webhook -> PII Redactor (Redact) -> LLM -> PII Redactor (Restore) -> Response
 ```
 
-Inicia el servicio:
-
-```bash
-npm start
-```
-
-O inicia API y Redis efímero con Docker:
-
-```bash
-docker compose up --build
-```
-
-### Redact
-
-```http
-POST /v1/redact
-x-api-key: ...
-x-idempotency-key: workflow-execution-123
-Content-Type: application/json
-
-{"text":"Escribe a ana@example.com","phoneCountry":"US"}
-```
-
-Respuesta:
-
-```json
-{
-  "requestId": "550e8400-e29b-41d4-a716-446655440000",
-  "maskedText": "Escribe a {{EMAIL_1}}",
-  "entitiesFound": { "EMAIL": 1 },
-  "phoneCountry": "US",
-  "expiresIn": 900
-}
-```
-
-La API nunca devuelve el mapa ni los valores de las entidades. Solo registra
-conteos por tipo y el `requestId`.
-
-`phoneCountry` acepta un código ISO 3166-1 alpha-2 soportado por
-`libphonenumber-js`. Si se omite, se usa `US`. Los números con prefijo `+`
-se interpretan por su código de llamada independientemente de esa opción.
-
-### Restore
-
-```http
-POST /v1/restore
-x-api-key: ...
-Content-Type: application/json
-
-{
-  "requestId": "550e8400-e29b-41d4-a716-446655440000",
-  "text": "Respuesta para {{EMAIL_1}}"
-}
-```
-
-El mapa se valida y se consume con `GETDEL`: una restauración correcta lo
-elimina de Redis inmediatamente. Si expiró o ya fue consumido, la API responde
-`404`. Los placeholders modificados por el LLM se dejan intactos y los
-placeholders restaurables duplicados se rechazan antes de consumir el mapa.
-
-## Privacidad
-
-- TTL predeterminado de 900 segundos, configurable con `PII_TTL_SECONDS`.
-- Redis almacena únicamente el mapa temporal requerido para restaurar.
-- No se registran textos, mapas ni valores reales de PII.
-- `Restore` consume el mapa una sola vez.
-- El límite predeterminado del cuerpo HTTP es 256 KB.
-- La API usa claves separadas y rate limiting por cliente.
-- Los mapas y claves idempotentes están aislados por cliente.
-- `/health` comprueba Redis y `/live` comprueba el proceso API.
-
-No se debe usar `MemoryStore` en producción. Existe únicamente para pruebas.
-
-## n8n
-
-El paquete declara un community node con dos operaciones:
-
-- `Redact`: recibe texto y devuelve `maskedText` y `requestId`.
-- `Restore`: recibe la respuesta del LLM y el `requestId` anterior.
-
-La operación `Redact` permite configurar `Default Phone Country`; su valor
-predeterminado es `US`.
-
-Configura la credencial `PII Redactor API` con la URL del servicio y su API
-key. El nodo exige HTTPS salvo para localhost. Un workflow típico es:
+The critical integration rule is:
 
 ```text
-Webhook -> PII Redactor (Redact) -> OpenAI/Anthropic -> PII Redactor (Restore)
+Send only maskedText to the LLM. Never send the original input field.
 ```
 
-## Arquitectura
+The `requestId` returned by Redact must be preserved until Restore. A mapping
+expires after the time reported in `expiresIn` and is consumed by the first
+successful Restore operation.
 
-```text
-src/detectors/   detectores deterministas
-src/redact.js    resolución de spans, enmascarado y restauración local
-src/store/       almacenamiento Redis y memoria para pruebas
-src/api/         API Express
-nodes/           nodo comunitario de n8n
-credentials/     credencial de n8n
-test/            pruebas y corpus de fixtures
-```
+## Quick configuration
 
-Los placeholders son legibles (`{{EMAIL_1}}`, `{{PHONE_1}}`, etc.). Si el
-texto ya contiene uno, el contador avanza para evitar colisiones.
+1. Create an n8n credential named **PII Redactor API**.
+2. Enter the Base URL supplied by the email contact.
+3. Enter the API key supplied by the email contact.
+4. Add a **PII Redactor** node and select **Redact**.
+5. Send its `maskedText` output to your LLM.
+6. Add another **PII Redactor** node and select **Restore**.
+7. Pass the LLM response as `Text` and the original Redact `requestId` as
+   `Request ID`.
 
-## Calidad de fase 1
+See [USER_GUIDE.md](USER_GUIDE.md) for complete setup, workflow, error handling,
+limitations, and troubleshooting instructions.
 
-- 159/159 fixtures pasan en el corpus sintético y de regresión actual.
-- Cada detector se evalúa contra todos los textos para encontrar falsos
-  positivos cruzados.
-- Los spans se comprueban contra la posición exacta del valor esperado.
-- Hay pruebas adversariales con entradas largas para detectar regresiones.
-- Benchmark de referencia local: p95 de 0.48 ms para 1 KB, 2.77 ms para 10 KB,
-  18.98 ms para 100 KB y 114.61 ms para 1 MB.
+## Important limitations
 
-Estos números describen el entorno y corpus actuales; no representan una
-garantía de cobertura absoluta ni de rendimiento en otro hardware.
+- Detection is best effort and can produce false positives or false negatives.
+- Local phone detection depends on the configured ISO country code.
+- National identifiers require explicit context.
+- Modified placeholders cannot be restored.
+- Duplicated restorable placeholders are rejected.
+- Expired or previously consumed mappings cannot be recovered.
+- n8n may retain original workflow inputs in execution history. Configure
+  execution retention according to your privacy requirements.
 
-## Documentación
+## Safe support requests
 
-- [Quickstart n8n](QUICKSTART.md)
-- [Errores de la API](ERRORS.md)
-- [Limitaciones](LIMITATIONS.md)
-- [Runbook de producción](RUNBOOK_PRODUCCION.md)
-- [Changelog](CHANGELOG.md)
-- [Reporte de seguridad](SECURITY.md)
+Never send real PII, API keys, complete request bodies, or full execution logs
+in a support request. Use synthetic or manually anonymized examples.
 
-Para producción usa `compose.yaml` junto con `compose.prod.yaml`, configura
-Caddy a partir de `deploy/Caddyfile.example` y completa el checklist de la guía.
+Support contact: `idrobo.developer@gmail.com`
+
+## License
+
+[MIT](LICENSE)

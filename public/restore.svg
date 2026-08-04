@@ -1,0 +1,25 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="restoreBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16227A"/>
+      <stop offset="100%" stop-color="#0C1550"/>
+    </linearGradient>
+    <linearGradient id="restoreFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3D6BFF"/>
+      <stop offset="100%" stop-color="#6E9BFF"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M50,4 L91,19 V50 C91,75 68,91 50,97 C32,91 9,75 9,50 V19 Z"
+        fill="url(#restoreFill)" stroke="url(#restoreBorder)" stroke-width="4.5"/>
+
+  <text x="50" y="47" font-family="Arial, Helvetica, sans-serif" font-weight="800"
+        font-size="32" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central"
+        letter-spacing="0.5">RE</text>
+
+  <g transform="translate(50,74) rotate(-15)">
+    <path d="M-7,-2 A7,7 0 1 1 -7,6" fill="none" stroke="#0C1550" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M-11,3 L-7,6 L-4,1" fill="none" stroke="#0C1550" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

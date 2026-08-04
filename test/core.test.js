@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { existsSync } = require('node:fs');
+const { join } = require('node:path');
 const test = require('node:test');
 const { luhnCheck } = require('../src/detectors/creditCard');
 const { detectEmails } = require('../src/detectors/email');
@@ -178,7 +180,10 @@ test('rejects invalid and oversized input', () => {
 test('exports loadable n8n node and credential definitions', () => {
   const { PiiRedactor } = require('../nodes/PiiRedactor/PiiRedactor.node');
   const { PiiRedactorApi } = require('../credentials/PiiRedactorApi.credentials');
-  assert.equal(new PiiRedactor().description.name, 'piiRedactor');
+  const node = new PiiRedactor();
+  assert.equal(node.description.name, 'piiRedactor');
+  assert.equal(node.description.icon, 'file:pii-redactor-logo.svg');
+  assert.equal(existsSync(join(__dirname, '../nodes/PiiRedactor/pii-redactor-logo.svg')), true);
   assert.equal(new PiiRedactorApi().name, 'piiRedactorApi');
 });
 
