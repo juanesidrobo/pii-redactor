@@ -4,40 +4,30 @@
 
 ### Added
 
-- API keys por cliente con aislamiento de mapas, idempotencia y rate limits.
-- Rotación sin interrupción mediante dos claves simultáneas por cliente.
-- Readiness de Redis en `/health` y liveness en `/live`.
-- Pruebas adversariales de seguridad e integración con Redis real.
-- CI con pruebas, auditoría, escaneo de secretos, Trivy y build Docker.
+- Per-tenant API keys, mapping and idempotency isolation, and rate limits.
+- Key rotation with up to two concurrent keys per tenant.
+- Redis readiness (`/health`) and process liveness (`/live`).
+- Security regression tests, Redis integration tests, and CI with dependency auditing, secret and vulnerability scanning, and a Docker build.
 
-### Security
+### Security and behavior
 
-- Idempotencia reservada y completada atómicamente en Redis.
-- Restore invalida la respuesta idempotente asociada al mapa consumido.
-- Restore rechaza placeholders restaurables duplicados antes de consumir el mapa.
-- El nodo n8n exige HTTPS excepto para localhost y no sigue redirecciones.
-- Los errores del nodo y de la API no devuelven mensajes internos ni inputs.
-- Docker publica la API solo en loopback y aplica límites y privilegios mínimos.
-
-### Changed
-
-- El límite HTTP predeterminado baja de 1 MB a 256 KB.
-- El límite de texto predeterminado de la API es 250.000 caracteres.
-- Los datos Redis se separan por cliente.
-- La API y el entorno de desarrollo requieren Node.js 22 LTS o posterior.
+- Redis reserves and completes Redact idempotency records atomically. Restore invalidates the related idempotency record when it consumes the mapping.
+- Restore rejects duplicate restorable placeholders before consuming a mapping.
+- The n8n node requires HTTPS for remote URLs and disables redirects.
+- API errors and n8n's continue-on-fail output do not intentionally include request data or internal error messages.
+- Compose binds the API to host loopback and limits container privileges and resources.
 
 ### Migration
 
-- `API_KEY` continúa disponible para una migración de un solo cliente.
-- Para varios clientes debe usarse `API_KEYS_JSON`.
-- Los mapas creados por 0.3.x no son restaurables después de actualizar. Espera
-  a que termine el TTL antes del despliegue o acepta que esos ciclos fallen.
+- The default request body limit is 256 KB and the default text length limit is 250,000 characters. The API and development environment require Node.js 22 or later.
+- `API_KEY` is still available for a single tenant. Use `API_KEYS_JSON` for multiple tenants.
+- Mappings created by 0.3.x cannot be restored after this upgrade. Let pending mappings finish or expire before upgrading, or plan for those requests to fail.
 
 ## 0.3.2
 
-- Correcciones de correos seguidos por puntuación y falsos positivos telefónicos.
-- Corpus de 159 casos y contratos PHONE, MIX y CARD.
+- Fixed sentence-final email handling and phone false positives.
+- Added regression fixtures and PHONE, MIX, and CARD contract tests.
 
 ## 0.3.1
 
-- El nodo n8n dejó de copiar el input original a su salida.
+- Stopped copying the original input into the n8n node output.

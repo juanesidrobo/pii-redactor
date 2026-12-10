@@ -10,15 +10,15 @@ Before configuring the node, you must have:
 
 - A self-hosted n8n instance that allows community nodes.
 - The `n8n-nodes-pii-redactor` package installed.
-- An HTTPS API Base URL supplied by your PII Redactor contact.
-- An API key supplied by your PII Redactor contact.
+- The Base URL of your PII Redactor API. Use HTTPS for remote access.
+- An API key configured for your tenant on that API.
 
 The npm package does not include the API service. Installing the package alone
 is not enough to use Redact or Restore.
 
-Your API key is assigned by the contact. Do not generate your own key,
-reuse another customer's key, or share your key with another n8n instance
-unless your contact explicitly authorizes it.
+If you operate the API, generate and configure a key for each tenant. If
+someone else operates it, get the URL and key from that operator. Do not
+reuse another tenant's key.
 
 ## 2. Install the package
 
@@ -52,12 +52,13 @@ Set:
 
 | Field | Value |
 | --- | --- |
-| Base URL | The HTTPS URL supplied by your service provider |
-| API Key | The API key supplied by your service provider |
+| Base URL | The URL of the API reachable from the n8n runtime |
+| API Key | The key configured for your tenant |
 
 Requirements:
 
-- Remote URLs must use HTTPS.
+- Remote URLs must use HTTPS. HTTP is supported only on loopback. An n8n
+  container's loopback is not the Docker host's loopback.
 - Do not add `/v1/redact` or `/v1/restore` to the Base URL.
 - Do not add query parameters, fragments, usernames, or passwords to the URL.
 - Store the key only in the n8n credential. Do not place it in node fields,
@@ -157,7 +158,7 @@ Fields:
 | `maskedText` | The only version of the user text that should be sent to the LLM |
 | `entitiesFound` | Counts by detected PII type, without detected values |
 | `phoneCountry` | Country used for local phone parsing |
-| `expiresIn` | Mapping lifetime in seconds |
+| `expiresIn` | Original mapping lifetime in seconds, not time remaining on replay |
 
 The API never returns the PII mapping to n8n.
 
@@ -240,9 +241,8 @@ return credentials, internal configuration, or complete execution data.
 
 ## 10. Mapping lifetime and one-time Restore
 
-The Redact response reports the mapping lifetime in `expiresIn`. The default
-service configuration is commonly 900 seconds, but always use the returned
-value as the source of truth.
+The default mapping lifetime is 900 seconds. `expiresIn` reports the original
+TTL. An idempotent replay can return the same value even when less time remains.
 
 Rules:
 
@@ -259,7 +259,8 @@ succeeded and consumed the mapping even if n8n did not receive the response.
 
 - Exact known placeholders are restored.
 - Modified placeholders remain unchanged.
-- Missing placeholders are allowed and reveal no original value.
+- Missing placeholders are allowed. Even if no known placeholders are present,
+  Restore can consume the mapping without restoring a value.
 - Duplicated restorable placeholders are rejected before the mapping is
   consumed.
 - Unknown placeholders are not replaced with PII.
@@ -272,13 +273,13 @@ restart the workflow cycle from Redact when necessary.
 | HTTP | Meaning | Recommended action |
 | ---: | --- | --- |
 | 400 | Invalid input, country, request ID, or duplicated placeholder | Correct the workflow input; do not retry unchanged data |
-| 401 | Missing, invalid, or revoked API key | Check the n8n credential and contact the service provider |
+| 401 | Missing, invalid, or revoked API key | Check the n8n credential and API configuration |
 | 404 | Mapping expired, consumed, unavailable, or owned by another credential | Restart the complete cycle from Redact |
-| 409 | Idempotency key conflict or request still in progress | Retry with backoff only when the same payload is still intended |
+| 409 | Idempotency key conflict or request still in progress | Retry only an in-progress Redact with the same key and payload. Use a different key for a deliberately different operation. |
 | 413 | Payload exceeds the service limit | Reduce the input size |
 | 429 | Client rate limit reached | Retry with exponential backoff and jitter |
-| 500 | Internal service error | Use a limited retry and contact the service provider if it continues |
-| 503 | Service dependency unavailable | Wait, retry with backoff, and contact if it continues |
+| 500 | Internal service error | Check API logs privately; do not automatically replay Restore. |
+| 503 | Readiness check failed | Check Redis availability and the API configuration. |
 
 For `continueOnFail`, the node returns a sanitized error output. Do not treat
 that output as a successful Redact or Restore result.
@@ -343,7 +344,7 @@ required for operations or support.
 
 ### The credential returns unauthorized
 
-- Confirm the Base URL and API key were supplied by your service provider.
+- Confirm the Base URL points to your API and the key is configured for your tenant.
 - Remove spaces or line breaks accidentally added around the key.
 - Confirm the key has not been rotated or revoked.
 - Never post the key in a support request.
